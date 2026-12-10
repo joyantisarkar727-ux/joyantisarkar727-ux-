@@ -1,625 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SHADOW ANIME DUEL</title>
-    <style>
-        :root {
-            --bg-color: #0d0914;
-            --surface-color: #1a1524;
-            --text-primary: #ffffff;
-            --text-secondary: #a097b0;
-            --accent-primary: #ff4757;
-            --accent-blue: #3498db;
-            --accent-secondary: #ffa502;
-            --border-color: #382c4d;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            width: 100vw;
-            position: fixed;
-            touch-action: manipulation;
-        }
-
-        #game-container {
-            width: 100%;
-            height: 100%;
-            max-width: 1200px;
-            max-height: 800px;
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(135deg, #110d1a 0%, #1e172b 100%);
-            display: flex;
-            flex-direction: column;
-            border: 1px solid var(--border-color);
-        }
-
-        /* Screens */
-        .screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: none;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 12px;
-        }
-
-        .screen.active {
-            display: flex;
-        }
-
-        /* Header UI (Menu/Lobby) */
-        .header-ui {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 14px;
-            background: rgba(10, 8, 14, 0.85);
-            border-bottom: 1px solid var(--border-color);
-            border-radius: 10px;
-            z-index: 10;
-        }
-
-        .game-title {
-            font-size: clamp(0.95rem, 3vw, 1.5rem);
-            font-weight: 900;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            background: linear-gradient(45deg, #ff4757, #ffa502);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .user-stats {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .stat-badge {
-            background: var(--surface-color);
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.82rem;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-vip {
-            background: linear-gradient(135deg, #f1c40f, #e67e22);
-            color: #000;
-            font-weight: bold;
-            padding: 5px 10px;
-            border-radius: 20px;
-            border: none;
-            font-size: 0.78rem;
-            cursor: pointer;
-        }
-
-        /* Lobby Content */
-        .lobby-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            gap: 14px;
-            max-width: 800px;
-            margin: 0 auto;
-            width: 100%;
-            overflow-y: auto;
-            padding: 10px 2px 20px;
-        }
-
-        .section-title {
-            font-size: 0.88rem;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .section-title::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border-color);
-        }
-
-        .p1-label { color: #ff6b81; font-weight: 800; }
-        .p2-label { color: #54a0ff; font-weight: 800; }
-
-        /* Fighter Selection */
-        .fighter-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-        }
-
-        @media (max-width: 520px) {
-            .fighter-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .fighter-card {
-            background: var(--surface-color);
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            padding: 8px 6px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .fighter-card.active-p1 {
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 12px rgba(255, 71, 87, 0.45);
-            background: rgba(255, 71, 87, 0.14);
-            transform: translateY(-2px);
-        }
-
-        .fighter-card.active-p2 {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 12px rgba(52, 152, 219, 0.45);
-            background: rgba(52, 152, 219, 0.14);
-            transform: translateY(-2px);
-        }
-
-        .fighter-card .avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            margin: 0 auto 6px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 21px;
-            background: #2a2238;
-            border: 2px solid var(--border-color);
-        }
-
-        .fighter-card.active-p1 .avatar {
-            border-color: var(--accent-primary);
-        }
-
-        .fighter-card.active-p2 .avatar {
-            border-color: var(--accent-blue);
-        }
-
-        .fighter-card h3 {
-            font-size: 0.84rem;
-            margin-bottom: 2px;
-        }
-
-        .fighter-card p {
-            font-size: 0.68rem;
-            color: var(--text-secondary);
-        }
-
-        /* Modes */
-        .mode-section {
-            background: var(--surface-color);
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-        }
-
-        .difficulty-buttons {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .btn {
-            padding: 11px;
-            border-radius: 8px;
-            border: none;
-            font-weight: bold;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: transform 0.1s;
-            text-align: center;
-        }
-
-        .btn:active {
-            transform: scale(0.95);
-        }
-
-        .btn-normal { background: #27ae60; color: #fff; }
-        .btn-medium { background: #f39c12; color: #fff; }
-        .btn-hard { background: #e74c3c; color: #fff; }
-        .btn-primary { background: linear-gradient(135deg, #ff4757, #ff6b81); color: #fff; }
-        .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-color); color: #fff; }
-
-        /* Multiplayer */
-        .multiplayer-controls {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .input-code {
-            flex: 1;
-            min-width: 75px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0 8px;
-            color: #fff;
-            font-size: 0.95rem;
-            text-align: center;
-            letter-spacing: 3px;
-            font-family: monospace;
-            text-transform: uppercase;
-        }
-
-        .helper-text {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-top: 8px;
-            text-align: center;
-        }
-
-        /* VIP Modal */
-        #vip-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(10, 8, 14, 0.9);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            padding: 20px;
-        }
-
-        #vip-modal.active {
-            display: flex;
-        }
-
-        .vip-content {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            padding: 25px;
-            border-radius: 20px;
-            max-width: 450px;
-            width: 100%;
-            text-align: center;
-            position: relative;
-        }
-
-        .vip-content h2 {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-            background: linear-gradient(45deg, #f1c40f, #e67e22);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 15px;
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 1.6rem;
-            cursor: pointer;
-        }
-
-        .plan-options {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin: 18px 0;
-        }
-
-        .plan-option {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--border-color);
-            padding: 14px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        /* FIGHT ARENA */
-        #arena-screen {
-            background-color: var(--bg-color);
-            padding: 0;
-            justify-content: space-between;
-        }
-
-        .arena-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 12px;
-            background: rgba(10, 8, 14, 0.9);
-            border-bottom: 1px solid var(--border-color);
-            z-index: 2;
-        }
-
-        .fighter-hud {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .fighter-hud.right {
-            align-items: flex-end;
-        }
-
-        .hud-name {
-            font-size: 0.75rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .health-bar-container {
-            width: 100%;
-            background: #2a2238;
-            height: 18px;
-            border-radius: 9px;
-            overflow: hidden;
-            border: 2px solid var(--border-color);
-        }
-
-        .health-bar {
-            height: 100%;
-            width: 100%;
-            transition: width 0.15s ease-out;
-        }
-
-        .p1-health { background: linear-gradient(90deg, #2ecc71, #f1c40f); }
-        .p2-health { background: linear-gradient(270deg, #e74c3c, #3498db); }
-
-        #match-timer {
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: var(--accent-secondary);
-            min-width: 34px;
-            text-align: center;
-        }
-
-        .arena-middle {
-            flex: 1;
-            position: relative;
-            background: radial-gradient(circle at center, #251b38 0%, #0d0914 100%);
-            overflow: hidden;
-            border-bottom: 4px solid #382c4d;
-        }
-
-        .arena-status {
-            position: absolute;
-            top: 15px;
-            width: 100%;
-            text-align: center;
-            font-size: 1.05rem;
-            font-weight: bold;
-            color: #ffa502;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
-            pointer-events: none;
-        }
-
-        .fighter {
-            position: absolute;
-            bottom: 20px;
-            font-size: 64px;
-            transition: left 0.12s linear, transform 0.12s ease;
-            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.7));
-        }
-
-        #player1 { left: 15%; }
-        #player2 { left: 72%; transform: scaleX(-1); }
-
-        .arena-bottom {
-            height: 165px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 20px;
-            background: rgba(10, 8, 14, 0.95);
-            border-top: 1px solid var(--border-color);
-            z-index: 2;
-        }
-
-        .control-pad {
-            display: grid;
-            grid-template-columns: repeat(3, 46px);
-            grid-template-rows: repeat(2, 46px);
-            gap: 6px;
-        }
-
-        .action-pad {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .btn-attack {
-            background: linear-gradient(135deg, #ff4757, #ff6b81);
-            color: #fff;
-            padding: 16px 26px;
-            font-size: 1.05rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
-        }
-
-        .btn-special {
-            background: linear-gradient(135deg, #f39c12, #e67e22);
-            color: #000;
-            padding: 10px 18px;
-            font-size: 0.9rem;
-            border-radius: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>SHADOW ANIME DUEL</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{background:#0d0914;color:#fff;width:100vw;height:100dvh;overflow:hidden;position:fixed;inset:0}
+#rot{position:fixed;inset:0;background:#09060d;z-index:99;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:20px}
+@media(orientation:portrait){#rot{display:flex}}
+.btn-go{background:linear-gradient(135deg,#ff4757,#ffa502);color:#000;font-weight:900;padding:12px 24px;border-radius:25px;border:none;font-size:1rem}
+#app{width:100%;height:100%;display:flex;flex-direction:column;background:radial-gradient(circle,#1b1329,#0a0710)}
+.scr{width:100%;height:100%;display:none;flex-direction:column;justify-content:space-between;padding:6px 12px}
+.scr.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;background:#0a080e;border:1px solid #382c4d;border-radius:8px}
+.title{font-weight:900;font-size:1.1rem;background:linear-gradient(45deg,#ff4757,#ffa502);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stats{display:flex;gap:6px;align-items:center;font-size:.8rem}
+.pill{background:#1a1524;padding:3px 9px;border-radius:15px;border:1px solid #382c4d}
+.vip{background:#f1c40f;color:#000;font-weight:bold;border:none}
+.lob{flex:1;display:flex;gap:10px;padding-top:6px;overflow:hidden}
+.col-l{flex:1.4;display:flex;flex-direction:column;justify-content:space-between}
+.col-r{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.lbl{font-size:.72rem;text-transform:uppercase;color:#a097b0;margin-bottom:3px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.card{background:#1a1524;border:2px solid #382c4d;border-radius:8px;padding:5px 2px;text-align:center}
+.card.p1{border-color:#ff4757;background:rgba(255,71,87,.2)}
+.card.p2{border-color:#3498db;background:rgba(52,152,219,.2)}
+.av{font-size:18px;margin-bottom:2px}
+.card b{font-size:.7rem;display:block}
+.box{background:#1a1524;border:1px solid #382c4d;border-radius:10px;padding:8px 10px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;gap:6px;margin-top:4px}
+.btn{flex:1;padding:9px 4px;border-radius:7px;border:none;font-weight:bold;color:#fff;font-size:.82rem}
+.btn:active{transform:scale(.95)}
+.g{background:#27ae60}.o{background:#f39c12}.r{background:#e74c3c}.p{background:#ff4757}.s{background:#2a2238;border:1px solid #382c4d}
+.inp{width:68px;background:#000;border:1px solid #382c4d;border-radius:7px;color:#fff;text-align:center;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+#arena{padding:0}
+.atop{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#0a080e;border-bottom:1px solid #382c4d}
+.hud{flex:1}
+.hud small{font-size:.68rem;font-weight:bold;display:block;margin-bottom:2px}
+.bar{width:100%;height:12px;background:#2a2238;border-radius:6px;overflow:hidden}
+.hp1{height:100%;width:100%;background:#2ecc71;transition:width .15s}
+.hp2{height:100%;width:100%;background:#e74c3c;transition:width .15s;float:right}
+.mid{flex:1;position:relative;overflow:hidden;border-bottom:3px solid #382c4d}
+#msg{position:absolute;top:8px;width:100%;text-align:center;font-weight:bold;color:#ffa502;font-size:.9rem}
+.f{position:absolute;bottom:8px;font-size:52px;transition:left .1s,transform .1s}
+#f1{left:15%}#f2{left:72%;transform:scaleX(-1)}
+.bot{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#0a080e;border-top:1px solid #382c4d}
+.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,34px);gap:4px}
+.act{display:flex;gap:8px}
+.atk{padding:12px 18px;font-size:.9rem}
+</style>
 </head>
-<body>
-
-<div id="game-container">
-    <!-- LOBBY SCREEN -->
-    <div id="lobby-screen" class="screen active">
-        <header class="header-ui">
-            <span class="game-title">Shadow Anime Duel</span>
-            <div class="user-stats">
-                <span class="stat-badge">🪙 <span id="coins-display">200</span></span>
-                <button class="btn-vip" onclick="toggleVipModal()">No-Ads VIP</button>
-            </div>
-        </header>
-
-        <div class="lobby-content">
-            <!-- 1. Your Fighter Selection -->
-            <div>
-                <h2 class="section-title">1. <span class="p1-label">Your Fighter</span> (Player)</h2>
-                <div class="fighter-grid" id="p1-grid">
-                    <div class="fighter-card active-p1" onclick="selectFighter('p1', 'naruto', this)">
-                        <div class="avatar">🦊</div>
-                        <h3>Ninja</h3>
-                        <p>Wind Style</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p1', 'jjk', this)">
-                        <div class="avatar">⚡</div>
-                        <h3>Sorcerer</h3>
-                        <p>Cursed Energy</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p1', 'deathnote', this)">
-                        <div class="avatar">📓</div>
-                        <h3>Mastermind</h3>
-                        <p>Shadow God</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p1', 'demonslayer', this)">
-                        <div class="avatar">🌊</div>
-                        <h3>Swordsman</h3>
-                        <p>Water Breathing</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p1', 'dbz', this)">
-                        <div class="avatar">🔥</div>
-                        <h3>Saiyan</h3>
-                        <p>Ki Burst</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Robot Fighter Selection -->
-            <div>
-                <h2 class="section-title">2. <span class="p2-label">AI Robot Fighter</span> (Opponent)</h2>
-                <div class="fighter-grid" id="p2-grid">
-                    <div class="fighter-card" onclick="selectFighter('p2', 'naruto', this)">
-                        <div class="avatar">🦊</div>
-                        <h3>Ninja</h3>
-                        <p>Wind Style</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p2', 'jjk', this)">
-                        <div class="avatar">⚡</div>
-                        <h3>Sorcerer</h3>
-                        <p>Cursed Energy</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p2', 'deathnote', this)">
-                        <div class="avatar">📓</div>
-                        <h3>Mastermind</h3>
-                        <p>Shadow God</p>
-                    </div>
-                    <div class="fighter-card" onclick="selectFighter('p2', 'demonslayer', this)">
-                        <div class="avatar">🌊</div>
-                        <h3>Swordsman</h3>
-                        <p>Water Breathing</p>
-                    </div>
-                    <div class="fighter-card active-p2" onclick="selectFighter('p2', 'dbz', this)">
-                        <div class="avatar">🔥</div>
-                        <h3>Saiyan</h3>
-                        <p>Ki Burst</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Solo Mode -->
-            <div class="mode-section">
-                <h2 class="section-title">3. Start Solo Fight vs AI Robot</h2>
-                <div class="difficulty-buttons">
-                    <button class="btn btn-normal" onclick="startSolo('normal')">Normal</button>
-                    <button class="btn btn-medium" onclick="startSolo('medium')">Medium</button>
-                    <button class="btn btn-hard" onclick="startSolo('hard')">Hard</button>
-                </div>
-            </div>
-
-            <!-- 4. Multiplayer Mode -->
-            <div class="mode-section">
-                <h2 class="section-title">4. Friend 1v1 Duel (4-Char Code)</h2>
-                <div class="multiplayer-controls">
-                    <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
-                    <input type="text" class="input-code" id="room-code-input" placeholder="CODE" maxlength="4">
-                    <button class="btn btn-secondary" onclick="joinRoom()">Join Code</button>
-                </div>
-                <p class="helper-text">A-Z & 0-9 er 4-character code ekbar-i use kora jabe.</p>
-            </div>
-        </div>
+<body onclick="goFull()">
+<div id="rot">
+ <div style="font-size:48px">📱</div>
+ <div class="title" style="font-size:1.4rem">SHADOW ANIME DUEL</div>
+ <p style="color:#a097b0;font-size:.85rem">Rotate phone horizontally for Fullscreen</p>
+ <button class="btn-go" onclick="goFull()">▶ PLAY FULLSCREEN</button>
+</div>
+<div id="app">
+ <div id="lobby" class="scr on">
+  <div class="top">
+   <span class="title">SHADOW ANIME DUEL</span>
+   <div class="stats">
+    <span class="pill">🪙 <b id="cn">200</b></span>
+    <button class="pill" style="color:#fff" onclick="goFull()">⛶ Full</button>
+    <button class="pill vip" onclick="alert('VIP Pass: ₹10/Week | ₹25/Month')">VIP</button>
+   </div>
+  </div>
+  <div class="lob">
+   <div class="col-l">
+    <div>
+     <div class="lbl" style="color:#ff6b81">1. Your Fighter</div>
+     <div class="grid" id="g1">
+      <div class="card p1" onclick="pick(1,'🦊','Ninja',this)"><div class="av">🦊</div><b>Ninja</b></div>
+      <div class="card" onclick="pick(1,'⚡','Sorcerer',this)"><div class="av">⚡</div><b>Sorcerer</b></div>
+      <div class="card" onclick="pick(1,'📓','Mind',this)"><div class="av">📓</div><b>Mind</b></div>
+      <div class="card" onclick="pick(1,'🌊','Slayer',this)"><div class="av">🌊</div><b>Slayer</b></div>
+      <div class="card" onclick="pick(1,'🔥','Saiyan',this)"><div class="av">🔥</div><b>Saiyan</b></div>
+     </div>
     </div>
+    <div>
+     <div class="lbl" style="color:#54a0ff">2. AI Robot Fighter</div>
+     <div class="grid" id="g2">
+      <div class="card" onclick="pick(2,'🦊','Ninja',this)"><div class="av">🦊</div><b>Ninja</b></div>
+      <div class="card" onclick="pick(2,'⚡','Sorcerer',this)"><div class="av">⚡</div><b>Sorcerer</b></div>
+      <div class="card" onclick="pick(2,'📓','Mind',this)"><div class="av">📓</div><b>Mind</b></div>
+      <div class="card" onclick="pick(2,'🌊','Slayer',this)"><div class="av">🌊</div><b>Slayer</b></div>
+      <div class="card p2" onclick="pick(2,'🔥','Saiyan',this)"><div class="av">🔥</div><b>Saiyan</b></div>
+     </div>
+    </div>
+   </div>
+   <div class="col-r">
+    <div class="box">
+     <div class="lbl">3. Solo Fight vs AI</div>
+     <div class="row">
+      <button class="btn g" onclick="play(5,1500,'NORMAL')">Normal</button>
+      <button class="btn o" onclick="play(9,1100,'MEDIUM')">Medium</button>
+      <button class="btn r" onclick="play(14,800,'HARD')">Hard</button>
+     </div>
+    </div>
+    <div class="box">
+     <div class="lbl">4. Friend 1v1 (4-Char Code)</div>
+     <div class="row">
+      <button class="btn p" onclick="mkRoom()">Create</button>
+      <input class="inp" id="rc" placeholder="CODE" maxlength="4">
+      <button class="btn s" onclick="jnRoom()">Join</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div id="arena" class="scr">
+  <div class="atop">
+   <button class="pill" style="color:#fff" onclick="quit()">Exit</button>
+   <div class="hud"><small id="n1" style="color:#ff6b81">YOU: NINJA</small><div class="bar"><div id="b1" class="hp1"></div></div></div>
+   <b id="tm" style="color:#ffa502">60</b>
+   <div class="hud" style="text-align:right"><small id="n2" style="color:#54a0ff">BOT: SAIYAN</small><div class="bar"><div id="b2" class="hp2"></div></div></div>
+  </div>
+  <div class="mid">
+   <div id="msg">FIGHT!</div>
+   <div id="f1" class="f">🦊</div>
+   <div id="f2" class="f">🔥</div>
+  </div>
+  <div class="bot">
+   <div class="pad">
+    <button class="btn s" style="grid-column:2" onclick="mv('u')">▲</button>
+    <button class="btn s" style="grid-column:1;grid-row:2" onclick="mv('l')">◀</button>
+    <button class="btn s" style="grid-column:2;grid-row:2" onclick="mv('b')">🛡️</button>
+    <button class="btn s" style="grid-column:3;grid-row:2" onclick="mv('r')">▶</button>
+   </div>
+   <div class="act">
+    <button class="btn p atk" onclick="hit(12)">⚔️ ATTACK</button>
+    <button class="btn o atk" style="color:#000" onclick="hit(25)">🔥 SPECIAL</button>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+var p1={i:'🦊',n:'Ninja'},p2={i:'🔥',n:'Saiyan'},cn=200,h1=100,h2=100,x1=15,x2=72,blk=0,tm=60,lp1,lp2;
+function goFull(){var d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){})}
+function pick(w,i,n,el){var c=document.querySelectorAll('#g'+w+' .card');for(var k=0;k<c.length;k++)c[k].classList.remove('p'+w);el.classList.add('p'+w);if(w==1)p1={i:i,n:n};else p2={i:i,n:n}}
+function show(id){document.getElementById('lobby').className=id=='lobby'?'scr on':'scr';document.getElementById('arena').className=id=='arena'?'scr on':'scr'}
+function play(dmg,spd,lvl){goFull();show('arena');h1=100;h2=100;x1=15;x2=72;tm=60;blk=0;document.getElementById('f1').innerText=p1.i;document.getElementById('f2').innerText=p2.i;document.getElementById('n1').innerText='YOU: '+p1.n.toUpperCase();document.getElementById('n2').innerText='BOT: '+p2.n.toUpperCase();document.getElementById('f1').style.left=x1+'%';document.getElementById('f2').style.left=x2+'%';document.getElementById('tm').innerText=tm;document.getElementById('msg').innerText=p1.n+' VS '+p2.n+' ('+lvl+')';upd();stop();lp1=setInterval(function(){if(x2>x1+14){x2-=6;document.getElementById('f2').style.left=x2+'%'}else{var e=document.getElementById('f2');e.style.transform='scaleX(-1) translateX(14px)';setTimeout(function(){e.style.transform='scaleX(-1)'},140);if(blk)document.getElementById('msg').innerText='BLOCKED! 🛡️';else{h1=Math.max(0,h1-dmg);document.getElementById('msg').innerText=p2.n+' HIT -'+dmg;upd()}}},spd);lp2=setInterval(function(){tm--;document.getElementById('tm').innerText=tm;if(tm<=0)end(h1>=h2)},1000)}
+function mv(d){var e=document.getElementById('f1');if(d=='l'){x1=Math.max(5,x1-8);e.style.left=x1+'%'}if(d=='r'){x1=Math.min(x2-10,x1+8);e.style.left=x1+'%'}if(d=='u'){e.style.transform='translateY(-38px)';setTimeout(function(){e.style.transform='translateY(0)'},220)}if(d=='b'){blk=1;document.getElementById('msg').innerText='SHIELD 🛡️';setTimeout(function(){blk=0},800)}}
+function hit(d){var e=document.getElementById('f1');e.style.transform='translateX(18px)';setTimeout(function(){e.style.transform='translateX(0)'},130);if(Math.abs(x2-x1)<=24||d>15){h2=Math.max(0,h2-d);document.getElementById('msg').innerText='HIT -'+d+' 💥';upd()}else document.getElementById('msg').innerText='MOVE CLOSER ▶'}
+function upd(){document.getElementById('b1').style.width=h1+'%';document.getElementById('b2').style.width=h2+'%';if(h2<=0)end(1);else if(h1<=0)end(0)}
+function end(w){stop();if(w){cn+=50;document.getElementById('cn').innerText=cn;alert('VICTORY! +50 Coins 🪙')}else alert('DEFEAT!');show('lobby')}
+function quit(){stop();show('lobby')}
+function stop(){clearInterval(lp1);clearInterval(lp2)}
+function mkRoom(){var c=Math.random().toString(36).substring(2,6).toUpperCase();document.getElementById('rc').value=c;alert('Room Code: '+c)}
+function jnRoom(){var c=document.getElementById('rc').value.trim();if(c.length==4){play(9,1100,'1V1');document.getElementById('msg').innerText='ROOM: '+c.toUpperCase()}else alert('Enter 4-char code')}
+</script>
+</body>
+</html>
 
-    <!-- ARENA SCREEN -->
-    <div id="arena-screen" class="screen">
-        <header class="arena-top">
-            <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;" onclick="exitArena()">Exit</button>
-            <div class="fighter-hud">
-                <span class="hud-name p1-label" id="p1-hud-name">YOU: NINJA</span>
-                <div class="health-bar-container">
-                    <div id="p1-health" class="health-bar p1-health"></div>
-                </div>
-            </div>
-            <span id="match-timer">60</span>
-            <div class="fighter-hud right">
-                <span class="hud-name p2-label" id="p2-hud-name">BOT: SAIYAN</span>
-                <div class="health-bar-container">
-                    <div id="p2-health" class="health-bar p2-health"></div>
-                </div>
-            </div>
-        </header>
-
-        <div class="arena-middle">
-            <div id="arena-status" class="arena-status">FIGHT!</div>
-            <div id="player1" class="fighter">🦊</div>
-            <div id="player2" class="fighter">🔥</div>
-        </div>
-
-        <footer class="arena-bottom">
-            <div class="control-pad">
-                <button class="btn btn-secondary" style="grid-column: 2;" onclick="movePlayer('jump')">▲</button>
-                <button class="btn btn-secondary" style="grid-column: 1; grid-row: 2;" onclick="movePlayer('left')">◀</button>
-                <button class="btn btn-secondary" style="grid-column: 2; grid-row: 2;" onclick="movePlayer('block')">🛡️</button>
-                <button class="btn btn-secondary" style="grid-column: 3; grid-row: 2;" onclick="movePlayer('right')">▶</button>
-            </div>
-
-            
