@@ -6,6 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#090612" />
+  <link rel="manifest" href="manifest.json" />
   <title>Shadow Anime Duel</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -28,7 +29,6 @@
       display: flex;
       flex-direction: column;
     }
-    /* Top Header */
     #topBar {
       height: 44px;
       background: rgba(13, 9, 26, 0.96);
@@ -77,7 +77,6 @@
       background: linear-gradient(135deg, #10b981, #059669);
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
     }
-    /* Main Game Stage */
     #mainWrap {
       position: relative;
       flex: 1;
@@ -89,7 +88,6 @@
       height: 100%;
       display: block;
     }
-    /* Overlays */
     .overlay {
       position: absolute;
       inset: 0;
@@ -119,7 +117,6 @@
       color: #f8fafc;
       letter-spacing: 0.4px;
     }
-    /* Character Cards */
     .char-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -174,7 +171,6 @@
       font-weight: 800;
       color: #fde047;
     }
-    /* Buttons & Inputs */
     .mode-row {
       display: flex;
       flex-wrap: wrap;
@@ -245,7 +241,6 @@
       color: #cbd5e1;
       margin-top: 2px;
     }
-    /* Multi-Touch Controls */
     #touchControls {
       position: absolute;
       inset: 0;
@@ -297,7 +292,6 @@
       background: rgba(249, 115, 22, 0.3);
       border-color: #fb923c;
     }
-    /* VIP Store Modal */
     .pack-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -335,7 +329,6 @@
       border-radius: 8px;
       display: block;
     }
-    /* Bottom Ad Banner */
     #adBanner {
       height: 30px;
       background: #111827;
@@ -351,7 +344,6 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
   <div id="topBar">
     <div class="brand">SHADOW ANIME DUEL</div>
     <div class="top-actions">
@@ -361,11 +353,9 @@
     </div>
   </div>
 
-  <!-- Game Container -->
   <div id="mainWrap">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Multi-Touch Controls -->
     <div id="touchControls" class="hidden">
       <div class="pad-left">
         <div></div>
@@ -383,7 +373,6 @@
       </div>
     </div>
 
-    <!-- Main Menu -->
     <div id="menuOverlay" class="overlay">
       <div class="panel">
         <h2>1. Choose Your Shadow Fighter (5 Anime Styles)</h2>
@@ -407,7 +396,6 @@
       </div>
     </div>
 
-    <!-- Match End Screen -->
     <div id="endOverlay" class="overlay hidden">
       <div class="panel" style="max-width:380px; text-align:center;">
         <h2 id="endTitle" style="font-size:24px; color:#fbbf24;">VICTORY!</h2>
@@ -419,7 +407,6 @@
       </div>
     </div>
 
-    <!-- VIP No-Ads QR Store -->
     <div id="vipOverlay" class="overlay hidden">
       <div class="panel" style="max-width:440px;">
         <h2>No-Ads VIP Pass (Direct UPI)</h2>
@@ -463,7 +450,6 @@
     </div>
   </div>
 
-  <!-- Bottom AdMob Banner -->
   <div id="adBanner">
     <span>[AdMob Banner] Remove ads with VIP Pass starting at ₹10!</span>
   </div>
@@ -473,9 +459,8 @@
    TOMAR PAYMENT CONFIG (Ekhane tomar real UPI ID ar QR image path bosao)
    ===================================================================== */
 const MY_UPI_ID = "yourname@upi";       // Tomar real UPI ID ekhane likho
-const MY_UPI_QR_IMAGE = "";             // Tomar QR photo filename (jemon "my-qr.png") ekhane dile real QR dekhabe
+const MY_UPI_QR_IMAGE = "";             // Tomar QR photo filename (jemon "qr.png") ekhane dile real QR dekhabe
 
-/* ================= 5 ANIME SHADOW CHARACTERS ================= */
 const CHARACTERS = [
   { id: 0, tag: 'NRT', name: 'Shadow Shinobi', anime: 'Ninja Style', color: '#f97316', projColor: '#38bdf8', hair: 'headband', weapon: 'kunai', cost: 0, dmgMult: 1.0 },
   { id: 1, tag: 'JJK', name: 'Shadow Sorcerer', anime: 'Jujutsu Style', color: '#38bdf8', projColor: '#a855f7', hair: 'spiky', weapon: 'cursed', cost: 150, dmgMult: 1.08 },
@@ -503,7 +488,6 @@ function checkVipActive() {
   return Date.now() < vipExpiry;
 }
 
-/* ================= SOUND EFFECTS (BUILT-IN SYNTH) ================= */
 let audioCtx = null;
 function playSfx(type) {
   try {
@@ -547,7 +531,6 @@ function playSfx(type) {
   } catch (e) {}
 }
 
-/* ================= MENU & CHARACTER UNLOCK UI ================= */
 function updateTopUi() {
   document.getElementById('coinCount').textContent = coins;
   localStorage.setItem('sad_coins', coins);
@@ -598,7 +581,6 @@ function renderCharacters() {
   });
 }
 
-/* ================= VIP NO-ADS QR PAYMENT STORE ================= */
 const PACKS = [
   { price: 10, days: 7,  label: '₹10 (1 Week / 7 Days No-Ads)' },
   { price: 25, days: 30, label: '₹25 (1 Month / 30 Days No-Ads)' },
@@ -694,7 +676,6 @@ function verifyVip() {
   setTimeout(closeVipModal, 900);
 }
 
-/* ================= ONE-TIME 4-CHAR CODE (A-Z & 0-9) MULTIPLAYER ================= */
 let peer = null;
 let conn = null;
 let roomLocked = false;
@@ -802,7 +783,6 @@ function setupConnectionEvents(code) {
   });
 }
 
-/* ================= SMOOTH 60FPS CANVAS FIGHTER ENGINE ================= */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 let W = 800, H = 400, groundY = 330;
@@ -821,7 +801,6 @@ resizeCanvas();
 const localInputs = { left: false, right: false, up: false, block: false, punch: false, kick: false, weapon: false, special: false };
 let remoteInputs = { left: false, right: false, up: false, block: false, punch: false, kick: false, weapon: false, special: false };
 
-// True Multi-Touch Controller (so movement + attack buttons work smoothly together)
 const activeTouches = new Map();
 function refreshTouchState() {
   const prev = JSON.stringify(localInputs);
@@ -857,7 +836,6 @@ touchZone.addEventListener('touchcancel', (e) => {
   refreshTouchState();
 });
 
-// Mouse fallback for desktop testing
 document.querySelectorAll('.ctrl-btn').forEach(btn => {
   const key = btn.dataset.key;
   btn.addEventListener('mousedown', () => { localInputs[key] = true; btn.classList.add('pressed'); sendInputsIfNeeded(); });
@@ -865,7 +843,6 @@ document.querySelectorAll('.ctrl-btn').forEach(btn => {
   btn.addEventListener('mouseleave', () => { localInputs[key] = false; btn.classList.remove('pressed'); });
 });
 
-// Keyboard support
 const keyMap = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'block', ArrowDown: 'block', KeyJ: 'punch', KeyK: 'kick', KeyL: 'weapon', KeyU: 'special' };
 window.addEventListener('keydown', e => { if (keyMap[e.code]) { localInputs[keyMap[e.code]] = true; sendInputsIfNeeded(); } });
 window.addEventListener('keyup', e => { if (keyMap[e.code]) { localInputs[keyMap[e.code]] = false; sendInputsIfNeeded(); } });
@@ -961,7 +938,6 @@ class Fighter {
     }
     this.x = Math.max(38, Math.min(W - 38, this.x));
 
-    // Melee Hitbox
     if (!this.hasHit && ['punch', 'kick', 'weapon'].includes(this.state) && this.stateTimer < 12 && this.stateTimer > 4) {
       const reach = this.state === 'weapon' ? 86 : this.state === 'kick' ? 68 : 55;
       const dist = (opponent.x - this.x) * this.facing;
@@ -977,7 +953,6 @@ class Fighter {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    // Character Aura Glow
     const grad = ctx.createRadialGradient(0, -48, 4, 0, -48, 58);
     grad.addColorStop(0, this.char.color + '44');
     grad.addColorStop(1, 'transparent');
@@ -986,7 +961,6 @@ class Fighter {
 
     ctx.scale(this.facing, 1);
 
-    // Floor Shadow
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.beginPath();
     ctx.ellipse(0, 2, 24, 6, 0, 0, Math.PI * 2);
@@ -1000,7 +974,6 @@ class Fighter {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Legs
     ctx.lineWidth = 8;
     ctx.beginPath();
     ctx.moveTo(0, -36 + bob);
@@ -1017,19 +990,16 @@ class Fighter {
     }
     ctx.stroke();
 
-    // Torso
     ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.moveTo(0, -36 + bob);
     ctx.lineTo(2, -70 + bob);
     ctx.stroke();
 
-    // Head
     ctx.beginPath();
     ctx.arc(3, -82 + bob, 11, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distinct Anime Hair / Cloak / Headband
     if (this.char.hair === 'spiky' || this.char.hair === 'saiyan') {
       ctx.beginPath();
       ctx.moveTo(-6, -86 + bob); ctx.lineTo(-15, -99 + bob); ctx.lineTo(0, -92 + bob);
@@ -1047,14 +1017,12 @@ class Fighter {
       ctx.fill();
     }
 
-    // Glowing Anime Eyes
     ctx.fillStyle = this.char.color;
     ctx.shadowColor = this.char.color;
     ctx.shadowBlur = 9;
     ctx.fillRect(7, -84 + bob, 5, 2.5);
     ctx.shadowBlur = 0;
 
-    // Arms & Weapon Slash
     ctx.strokeStyle = '#050508';
     ctx.lineWidth = 7;
     ctx.beginPath();
@@ -1186,7 +1154,6 @@ function updateAi() {
   p2.update(aiAction, p1);
 }
 
-/* ================= MATCH START / END ================= */
 function startSolo(diff) {
   gameMode = 'solo';
   aiDifficulty = diff;
@@ -1271,7 +1238,6 @@ function applyHostSync(data) {
   if (data.ended && matchActive) endMatch(p1.hp > 0);
 }
 
-/* ================= MAIN RENDER LOOP ================= */
 let frameTick = 0;
 function loop() {
   requestAnimationFrame(loop);
@@ -1286,7 +1252,6 @@ function loop() {
     if (frameTick % 3 !== 0) return;
   }
 
-  // Anime Sunset Sky & Dojo Silhouette Background
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, '#120926');
   bg.addColorStop(0.55, '#3d154a');
@@ -1294,19 +1259,16 @@ function loop() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Full Moon
   ctx.fillStyle = 'rgba(251, 146, 60, 0.18)';
   ctx.beginPath();
   ctx.arc(W * 0.5, H * 0.35, Math.min(W, H) * 0.22, 0, Math.PI * 2);
   ctx.fill();
 
-  // Distant Pagoda / Dojo Pillar Silhouettes
   ctx.fillStyle = 'rgba(8, 5, 16, 0.55)';
   ctx.fillRect(W * 0.12, groundY - 130, 14, 130);
   ctx.fillRect(W * 0.86, groundY - 130, 14, 130);
   ctx.fillRect(W * 0.08, groundY - 138, W * 0.84, 10);
 
-  // Drifting Sakura / Ember Petals
   ctx.fillStyle = 'rgba(244, 114, 182, 0.35)';
   petals.forEach(pt => {
     pt.x += pt.vx;
@@ -1318,7 +1280,6 @@ function loop() {
     ctx.fill();
   });
 
-  // Dojo Ground
   ctx.fillStyle = '#06030d';
   ctx.fillRect(0, groundY, W, H - groundY);
   ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
@@ -1352,7 +1313,6 @@ function loop() {
     }
   }
 
-  // Projectiles
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const pr = projectiles[i];
     if (isHost) {
@@ -1381,7 +1341,6 @@ function loop() {
   p1.draw(ctx);
   p2.draw(ctx);
 
-  // Hit Sparks & Damage Popups
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i];
     pt.x += pt.vx;
@@ -1400,7 +1359,6 @@ function loop() {
 
   ctx.restore();
 
-  // Combo Indicator
   if (comboTimer > 0) {
     comboTimer--;
     if (comboCount >= 2) {
@@ -1412,7 +1370,6 @@ function loop() {
     comboCount = 0;
   }
 
-  // Health & Energy Bars
   drawHudBar(16, 14, W * 0.36, p1, false);
   drawHudBar(W - 16 - W * 0.36, 14, W * 0.36, p2, true);
 }
