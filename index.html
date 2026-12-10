@@ -8,98 +8,82 @@
 <title>SHADOW ANIME DUEL</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{background:#0d0914;color:#fff;width:100vw;height:100dvh;overflow:hidden;position:fixed;inset:0}
-#rot{position:fixed;inset:0;background:#09060d;z-index:99;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:20px}
+html,body{background:#09060e;color:#fff;width:100vw;height:100dvh;overflow:hidden;position:fixed;inset:0}
+#rot{position:fixed;inset:0;background:#09060e;z-index:99;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:20px}
 @media(orientation:portrait){#rot{display:flex}}
 .btn-go{background:linear-gradient(135deg,#ff4757,#ffa502);color:#000;font-weight:900;padding:12px 24px;border-radius:25px;border:none;font-size:1rem}
-#app{width:100%;height:100%;display:flex;flex-direction:column;background:radial-gradient(circle,#1b1329,#0a0710)}
+#app{width:100%;height:100%;display:flex;flex-direction:column;background:radial-gradient(circle,#1b1329,#09060e)}
 .scr{width:100%;height:100%;display:none;flex-direction:column;justify-content:space-between;padding:6px 12px}
 .scr.on{display:flex}
 .top{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;background:#0a080e;border:1px solid #382c4d;border-radius:8px}
 .title{font-weight:900;font-size:1.1rem;background:linear-gradient(45deg,#ff4757,#ffa502);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .stats{display:flex;gap:6px;align-items:center;font-size:.8rem}
-.pill{background:#1a1524;padding:3px 9px;border-radius:15px;border:1px solid #382c4d}
+.pill{background:#1a1524;padding:3px 9px;border-radius:15px;border:1px solid #382c4d;color:#fff}
 .vip{background:#f1c40f;color:#000;font-weight:bold;border:none}
 .lob{flex:1;display:flex;gap:10px;padding-top:6px;overflow:hidden}
-.col-l{flex:1.4;display:flex;flex-direction:column;justify-content:space-between}
+.col-l{flex:1.45;display:flex;flex-direction:column;justify-content:space-between}
 .col-r{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.lbl{font-size:.72rem;text-transform:uppercase;color:#a097b0;margin-bottom:3px;font-weight:bold}
+.lbl{font-size:.7rem;text-transform:uppercase;color:#a097b0;margin-bottom:3px;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.card{background:#1a1524;border:2px solid #382c4d;border-radius:8px;padding:5px 2px;text-align:center}
-.card.p1{border-color:#ff4757;background:rgba(255,71,87,.2)}
-.card.p2{border-color:#3498db;background:rgba(52,152,219,.2)}
-.av{font-size:18px;margin-bottom:2px}
-.card b{font-size:.7rem;display:block}
+.card{background:#1a1524;border:2px solid #382c4d;border-radius:8px;padding:4px 2px;text-align:center}
+.card.p1{border-color:#ff4757;background:rgba(255,71,87,.22)}
+.card.p2{border-color:#3498db;background:rgba(52,152,219,.22)}
+.card canvas{display:block;margin:0 auto}
+.card b{font-size:.68rem;display:block;margin-top:2px}
 .box{background:#1a1524;border:1px solid #382c4d;border-radius:10px;padding:8px 10px;flex:1;display:flex;flex-direction:column;justify-content:center}
 .row{display:flex;gap:6px;margin-top:4px}
 .btn{flex:1;padding:9px 4px;border-radius:7px;border:none;font-weight:bold;color:#fff;font-size:.82rem}
 .btn:active{transform:scale(.95)}
 .g{background:#27ae60}.o{background:#f39c12}.r{background:#e74c3c}.p{background:#ff4757}.s{background:#2a2238;border:1px solid #382c4d}
 .inp{width:68px;background:#000;border:1px solid #382c4d;border-radius:7px;color:#fff;text-align:center;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
-#arena{padding:0}
-.atop{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#0a080e;border-bottom:1px solid #382c4d}
+#arena{padding:0;position:relative}
+.atop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(10,8,14,.85);border-bottom:1px solid #382c4d;z-index:5}
 .hud{flex:1}
 .hud small{font-size:.68rem;font-weight:bold;display:block;margin-bottom:2px}
-.bar{width:100%;height:12px;background:#2a2238;border-radius:6px;overflow:hidden}
-.hp1{height:100%;width:100%;background:#2ecc71;transition:width .15s}
-.hp2{height:100%;width:100%;background:#e74c3c;transition:width .15s;float:right}
-.mid{flex:1;position:relative;overflow:hidden;border-bottom:3px solid #382c4d}
-#msg{position:absolute;top:8px;width:100%;text-align:center;font-weight:bold;color:#ffa502;font-size:.9rem}
-.f{position:absolute;bottom:8px;font-size:52px;transition:left .1s,transform .1s}
-#f1{left:15%}#f2{left:72%;transform:scaleX(-1)}
-.bot{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#0a080e;border-top:1px solid #382c4d}
-.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,34px);gap:4px}
+.bar{width:100%;height:11px;background:#2a2238;border-radius:6px;overflow:hidden}
+.hp1{height:100%;width:100%;background:linear-gradient(90deg,#2ecc71,#f1c40f);transition:width .15s}
+.hp2{height:100%;width:100%;background:linear-gradient(270deg,#e74c3c,#3498db);transition:width .15s;float:right}
+#cv{width:100%;height:100%;display:block}
+.bot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:linear-gradient(transparent,rgba(10,8,14,.95));z-index:5}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,36px);gap:5px}
 .act{display:flex;gap:8px}
-.atk{padding:12px 18px;font-size:.9rem}
+.atk{padding:12px 18px;font-size:.88rem}
 </style>
 </head>
 <body onclick="goFull()">
 <div id="rot">
- <div style="font-size:48px">📱</div>
- <div class="title" style="font-size:1.4rem">SHADOW ANIME DUEL</div>
- <p style="color:#a097b0;font-size:.85rem">Rotate phone horizontally for Fullscreen</p>
- <button class="btn-go" onclick="goFull()">▶ PLAY FULLSCREEN</button>
+ <div class="title" style="font-size:1.5rem">SHADOW ANIME DUEL</div>
+ <p style="color:#a097b0;font-size:.85rem">Rotate phone horizontally to enter Anime Arena</p>
+ <button class="btn-go" onclick="goFull()">PLAY FULLSCREEN</button>
 </div>
 <div id="app">
  <div id="lobby" class="scr on">
   <div class="top">
    <span class="title">SHADOW ANIME DUEL</span>
    <div class="stats">
-    <span class="pill">🪙 <b id="cn">200</b></span>
-    <button class="pill" style="color:#fff" onclick="goFull()">⛶ Full</button>
+    <span class="pill">COINS: <b id="cn">200</b></span>
+    <button class="pill" onclick="goFull()">FULL</button>
     <button class="pill vip" onclick="alert('VIP Pass: ₹10/Week | ₹25/Month')">VIP</button>
    </div>
   </div>
   <div class="lob">
    <div class="col-l">
     <div>
-     <div class="lbl" style="color:#ff6b81">1. Your Fighter</div>
-     <div class="grid" id="g1">
-      <div class="card p1" onclick="pick(1,'🦊','Ninja',this)"><div class="av">🦊</div><b>Ninja</b></div>
-      <div class="card" onclick="pick(1,'⚡','Sorcerer',this)"><div class="av">⚡</div><b>Sorcerer</b></div>
-      <div class="card" onclick="pick(1,'📓','Mind',this)"><div class="av">📓</div><b>Mind</b></div>
-      <div class="card" onclick="pick(1,'🌊','Slayer',this)"><div class="av">🌊</div><b>Slayer</b></div>
-      <div class="card" onclick="pick(1,'🔥','Saiyan',this)"><div class="av">🔥</div><b>Saiyan</b></div>
-     </div>
+     <div class="lbl" style="color:#ff6b81">1. Select Your Anime Fighter</div>
+     <div class="grid" id="g1"></div>
     </div>
     <div>
-     <div class="lbl" style="color:#54a0ff">2. AI Robot Fighter</div>
-     <div class="grid" id="g2">
-      <div class="card" onclick="pick(2,'🦊','Ninja',this)"><div class="av">🦊</div><b>Ninja</b></div>
-      <div class="card" onclick="pick(2,'⚡','Sorcerer',this)"><div class="av">⚡</div><b>Sorcerer</b></div>
-      <div class="card" onclick="pick(2,'📓','Mind',this)"><div class="av">📓</div><b>Mind</b></div>
-      <div class="card" onclick="pick(2,'🌊','Slayer',this)"><div class="av">🌊</div><b>Slayer</b></div>
-      <div class="card p2" onclick="pick(2,'🔥','Saiyan',this)"><div class="av">🔥</div><b>Saiyan</b></div>
-     </div>
+     <div class="lbl" style="color:#54a0ff">2. Select Opponent Anime Fighter</div>
+     <div class="grid" id="g2"></div>
     </div>
    </div>
    <div class="col-r">
     <div class="box">
      <div class="lbl">3. Solo Fight vs AI</div>
      <div class="row">
-      <button class="btn g" onclick="play(5,1500,'NORMAL')">Normal</button>
-      <button class="btn o" onclick="play(9,1100,'MEDIUM')">Medium</button>
-      <button class="btn r" onclick="play(14,800,'HARD')">Hard</button>
+      <button class="btn g" onclick="play(5,1400,'NORMAL')">Normal</button>
+      <button class="btn o" onclick="play(9,1050,'MEDIUM')">Medium</button>
+      <button class="btn r" onclick="play(14,750,'HARD')">Hard</button>
      </div>
     </div>
     <div class="box">
@@ -115,45 +99,194 @@ html,body{background:#0d0914;color:#fff;width:100vw;height:100dvh;overflow:hidde
  </div>
  <div id="arena" class="scr">
   <div class="atop">
-   <button class="pill" style="color:#fff" onclick="quit()">Exit</button>
-   <div class="hud"><small id="n1" style="color:#ff6b81">YOU: NINJA</small><div class="bar"><div id="b1" class="hp1"></div></div></div>
+   <button class="pill" onclick="quit()">EXIT</button>
+   <div class="hud"><small id="n1" style="color:#ff6b81">YOU</small><div class="bar"><div id="b1" class="hp1"></div></div></div>
    <b id="tm" style="color:#ffa502">60</b>
-   <div class="hud" style="text-align:right"><small id="n2" style="color:#54a0ff">BOT: SAIYAN</small><div class="bar"><div id="b2" class="hp2"></div></div></div>
+   <div class="hud" style="text-align:right"><small id="n2" style="color:#54a0ff">BOT</small><div class="bar"><div id="b2" class="hp2"></div></div></div>
   </div>
-  <div class="mid">
-   <div id="msg">FIGHT!</div>
-   <div id="f1" class="f">🦊</div>
-   <div id="f2" class="f">🔥</div>
-  </div>
+  <canvas id="cv"></canvas>
   <div class="bot">
    <div class="pad">
-    <button class="btn s" style="grid-column:2" onclick="mv('u')">▲</button>
-    <button class="btn s" style="grid-column:1;grid-row:2" onclick="mv('l')">◀</button>
-    <button class="btn s" style="grid-column:2;grid-row:2" onclick="mv('b')">🛡️</button>
-    <button class="btn s" style="grid-column:3;grid-row:2" onclick="mv('r')">▶</button>
+    <button class="btn s" style="grid-column:2" onclick="mv('u')">UP</button>
+    <button class="btn s" style="grid-column:1;grid-row:2" onclick="mv('l')">LEFT</button>
+    <button class="btn s" style="grid-column:2;grid-row:2" onclick="mv('b')">DEF</button>
+    <button class="btn s" style="grid-column:3;grid-row:2" onclick="mv('r')">RIGHT</button>
    </div>
    <div class="act">
-    <button class="btn p atk" onclick="hit(12)">⚔️ ATTACK</button>
-    <button class="btn o atk" style="color:#000" onclick="hit(25)">🔥 SPECIAL</button>
+    <button class="btn p atk" onclick="hit(12,0)">STRIKE</button>
+    <button class="btn o atk" style="color:#000" onclick="hit(24,1)">ULTIMATE</button>
    </div>
   </div>
  </div>
 </div>
 <script>
-var p1={i:'🦊',n:'Ninja'},p2={i:'🔥',n:'Saiyan'},cn=200,h1=100,h2=100,x1=15,x2=72,blk=0,tm=60,lp1,lp2;
+var F=[
+ {k:'naruto',n:'KITSUNE',hair:'#f1c40f',suit:'#e67e22',aura:'#ff9f43',eye:'#3498db',wp:'orb'},
+ {k:'jjk',n:'GOJO',hair:'#ecf0f1',suit:'#1e272e',aura:'#a55eea',eye:'#00d2d3',wp:'void'},
+ {k:'kira',n:'SHADOW',hair:'#574b90',suit:'#2f3542',aura:'#ff4757',eye:'#ff3f34',wp:'scythe'},
+ {k:'slayer',n:'TANJIRO',hair:'#833471',suit:'#10ac84',aura:'#1dd1a1',eye:'#ee5253',wp:'katana'},
+ {k:'dbz',n:'SAIYAN',hair:'#0abde3',suit:'#ee5253',aura:'#48dbfb',eye:'#00d2d3',wp:'beam'}
+];
+var p1=0,p2=4,cn=200,h1=100,h2=100,x1=180,x2=580,y1=0,y2=0,blk=0,tm=60,st1='',st2='',t1=0,t2=0,blasts=[],parts=[],msg='FIGHT!',lp1,lp2,raf,running=0;
+
+function drawChar(ctx,f,x,y,dir,state,tick){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(dir,1);
+ var bob=Math.sin(tick*0.15)*3;
+ // Aura
+ ctx.shadowBlur=18;ctx.shadowColor=f.aura;
+ ctx.fillStyle=f.aura+'33';
+ ctx.beginPath();ctx.ellipse(0,-45,26+Math.sin(tick*0.2)*4,52,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;
+ // Legs
+ ctx.strokeStyle='#111';ctx.lineWidth=7;ctx.lineCap='round';
+ var step=state=='walk'?Math.sin(tick*0.4)*10:0;
+ ctx.beginPath();ctx.moveTo(-6,-28);ctx.lineTo(-10+step,0);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(6,-28);ctx.lineTo(10-step,0);ctx.stroke();
+ // Torso & Suit
+ ctx.fillStyle=f.suit;
+ ctx.beginPath();ctx.roundRect(-14,-62+bob,28,36,6);ctx.fill();
+ ctx.strokeStyle=f.aura;ctx.lineWidth=2;ctx.stroke();
+ // Head
+ ctx.fillStyle='#ffeaa7';
+ ctx.beginPath();ctx.arc(0,-75+bob,14,0,Math.PI*2);ctx.fill();
+ // Eyes
+ ctx.fillStyle=f.eye;
+ ctx.fillRect(4,-77+bob,6,3);
+ // Spiky Anime Hair
+ ctx.fillStyle=f.hair;
+ ctx.beginPath();
+ ctx.moveTo(-16,-78+bob);ctx.lineTo(-22,-94+bob);ctx.lineTo(-8,-88+bob);
+ ctx.lineTo(0,-102+bob);ctx.lineTo(9,-88+bob);ctx.lineTo(20,-93+bob);
+ ctx.lineTo(14,-76+bob);ctx.closePath();ctx.fill();
+ // Arms & Weapon
+ ctx.strokeStyle='#ffeaa7';ctx.lineWidth=6;
+ var atkX=state=='atk'?26:12;
+ ctx.beginPath();ctx.moveTo(6,-56+bob);ctx.lineTo(atkX,-46+bob);ctx.stroke();
+ if(f.wp=='katana'||f.wp=='scythe'){
+  ctx.strokeStyle='#dfe6e9';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(atkX,-46+bob);ctx.lineTo(atkX+32,state=='atk'?-46+bob:-74+bob);ctx.stroke();
+ }else if(state=='atk'){
+  ctx.fillStyle=f.aura;ctx.shadowBlur=15;ctx.shadowColor=f.aura;
+  ctx.beginPath();ctx.arc(atkX+12,-46+bob,12,0,Math.PI*2);ctx.fill();
+ }
+ // Shield
+ if(state=='blk'){
+  ctx.strokeStyle='#00d2d3';ctx.lineWidth=3;ctx.fillStyle='rgba(0,210,211,0.25)';
+  ctx.beginPath();ctx.arc(10,-48,38,-1.2,1.2);ctx.stroke();ctx.fill();
+ }
+ ctx.restore();
+}
+
+function buildLobby(){
+ [1,2].forEach(function(w){
+  var g=document.getElementById('g'+w);g.innerHTML='';
+  F.forEach(function(f,idx){
+   var d=document.createElement('div');
+   d.className='card'+((w==1&&idx==p1)||(w==2&&idx==p2)?' p'+w:'');
+   d.innerHTML='<canvas width="56" height="62"></canvas><b>'+f.n+'</b>';
+   d.onclick=function(){
+    if(w==1)p1=idx;else p2=idx;
+    buildLobby();
+   };
+   g.appendChild(d);
+   var c=d.querySelector('canvas').getContext('2d');
+   c.scale(0.54,0.54);
+   drawChar(c,f,52,108,1,'idle',idx*3);
+  });
+ });
+}
+buildLobby();
+
 function goFull(){var d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){})}
-function pick(w,i,n,el){var c=document.querySelectorAll('#g'+w+' .card');for(var k=0;k<c.length;k++)c[k].classList.remove('p'+w);el.classList.add('p'+w);if(w==1)p1={i:i,n:n};else p2={i:i,n:n}}
 function show(id){document.getElementById('lobby').className=id=='lobby'?'scr on':'scr';document.getElementById('arena').className=id=='arena'?'scr on':'scr'}
-function play(dmg,spd,lvl){goFull();show('arena');h1=100;h2=100;x1=15;x2=72;tm=60;blk=0;document.getElementById('f1').innerText=p1.i;document.getElementById('f2').innerText=p2.i;document.getElementById('n1').innerText='YOU: '+p1.n.toUpperCase();document.getElementById('n2').innerText='BOT: '+p2.n.toUpperCase();document.getElementById('f1').style.left=x1+'%';document.getElementById('f2').style.left=x2+'%';document.getElementById('tm').innerText=tm;document.getElementById('msg').innerText=p1.n+' VS '+p2.n+' ('+lvl+')';upd();stop();lp1=setInterval(function(){if(x2>x1+14){x2-=6;document.getElementById('f2').style.left=x2+'%'}else{var e=document.getElementById('f2');e.style.transform='scaleX(-1) translateX(14px)';setTimeout(function(){e.style.transform='scaleX(-1)'},140);if(blk)document.getElementById('msg').innerText='BLOCKED! 🛡️';else{h1=Math.max(0,h1-dmg);document.getElementById('msg').innerText=p2.n+' HIT -'+dmg;upd()}}},spd);lp2=setInterval(function(){tm--;document.getElementById('tm').innerText=tm;if(tm<=0)end(h1>=h2)},1000)}
-function mv(d){var e=document.getElementById('f1');if(d=='l'){x1=Math.max(5,x1-8);e.style.left=x1+'%'}if(d=='r'){x1=Math.min(x2-10,x1+8);e.style.left=x1+'%'}if(d=='u'){e.style.transform='translateY(-38px)';setTimeout(function(){e.style.transform='translateY(0)'},220)}if(d=='b'){blk=1;document.getElementById('msg').innerText='SHIELD 🛡️';setTimeout(function(){blk=0},800)}}
-function hit(d){var e=document.getElementById('f1');e.style.transform='translateX(18px)';setTimeout(function(){e.style.transform='translateX(0)'},130);if(Math.abs(x2-x1)<=24||d>15){h2=Math.max(0,h2-d);document.getElementById('msg').innerText='HIT -'+d+' 💥';upd()}else document.getElementById('msg').innerText='MOVE CLOSER ▶'}
+
+function play(dmg,spd,lvl){
+ goFull();show('arena');
+ var cv=document.getElementById('cv');
+ cv.width=window.innerWidth;cv.height=window.innerHeight;
+ h1=100;h2=100;x1=cv.width*0.2;x2=cv.width*0.8;y1=0;y2=0;tm=60;blk=0;blasts=[];parts=[];
+ document.getElementById('n1').innerText='YOU: '+F[p1].n;
+ document.getElementById('n2').innerText='BOT: '+F[p2].n;
+ document.getElementById('tm').innerText=tm;
+ msg=F[p1].n+' VS '+F[p2].n+' ('+lvl+')';
+ upd();stop();running=1;
+ loop();
+ lp1=setInterval(function(){
+  if(x2>x1+95){x2-=38;st2='walk';setTimeout(function(){st2=''},200)}
+  else{
+   st2='atk';setTimeout(function(){st2=''},220);
+   if(blk){msg='BLOCKED!'}
+   else{h1=Math.max(0,h1-dmg);msg=F[p2].n+' HIT -'+dmg;boom(x1,cv.height-110,F[p2].aura);upd()}
+  }
+ },spd);
+ lp2=setInterval(function(){tm--;document.getElementById('tm').innerText=tm;if(tm<=0)end(h1>=h2)},1000);
+}
+
+function loop(){
+ if(!running)return;
+ var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height,gnd=h-68;
+ t1++;t2++;
+ ctx.clearRect(0,0,w,h);
+ // Dark Anime Sky & Moon
+ var bg=ctx.createRadialGradient(w/2,h*0.3,20,w/2,h/2,w*0.7);
+ bg.addColorStop(0,'#2c1b47');bg.addColorStop(1,'#09060e');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='rgba(255,71,87,0.18)';ctx.beginPath();ctx.arc(w/2,h*0.35,65,0,Math.PI*2);ctx.fill();
+ // Arena Floor
+ ctx.fillStyle='#140f1f';ctx.fillRect(0,gnd,w,68);
+ ctx.strokeStyle='#ff4757';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,gnd);ctx.lineTo(w,gnd);ctx.stroke();
+ // Status Text
+ ctx.fillStyle='#ffa502';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+ ctx.fillText(msg,w/2,58);
+ // Fighters
+ drawChar(ctx,F[p1],x1,gnd+y1,1,blk?'blk':st1,t1);
+ drawChar(ctx,F[p2],x2,gnd+y2,-1,st2,t2);
+ // Energy Blasts
+ for(var i=blasts.length-1;i>=0;i--){
+  var b=blasts[i];b.x+=b.vx;
+  ctx.fillStyle=b.c;ctx.shadowBlur=20;ctx.shadowColor=b.c;
+  ctx.beginPath();ctx.arc(b.x,gnd-46,16,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  if(Math.abs(b.x-x2)<35){
+   h2=Math.max(0,h2-b.d);msg='ULTIMATE BLAST -'+b.d;
+   boom(x2,gnd-46,b.c);blasts.splice(i,1);upd();
+  }else if(b.x>w)blasts.splice(i,1);
+ }
+ // Hit Sparks
+ for(var j=parts.length-1;j>=0;j--){
+  var pt=parts[j];pt.x+=pt.vx;pt.y+=pt.vy;pt.l--;
+  ctx.fillStyle=pt.c;ctx.fillRect(pt.x,pt.y,5,5);
+  if(pt.l<=0)parts.splice(j,1);
+ }
+ raf=requestAnimationFrame(loop);
+}
+
+function boom(x,y,c){for(var i=0;i<14;i++)parts.push({x:x,y:y,vx:(Math.random()-0.5)*12,vy:(Math.random()-0.5)*12,c:c,l:18})}
+function mv(d){
+ var w=document.getElementById('cv').width;
+ if(d=='l'){x1=Math.max(40,x1-45);st1='walk';setTimeout(function(){st1=''},180)}
+ if(d=='r'){x1=Math.min(x2-70,x1+45);st1='walk';setTimeout(function(){st1=''},180)}
+ if(d=='u'&&y1==0){y1=-75;setTimeout(function(){y1=0},280)}
+ if(d=='b'){blk=1;msg='ENERGY SHIELD';setTimeout(function(){blk=0},800)}
+}
+function hit(d,ult){
+ st1='atk';setTimeout(function(){st1=''},200);
+ if(ult){
+  blasts.push({x:x1+30,vx:14,d:d,c:F[p1].aura});
+  msg=F[p1].n+' ULTIMATE!';
+ }else if(Math.abs(x2-x1)<=125){
+  h2=Math.max(0,h2-d);msg='SLASH HIT -'+d;
+  boom(x2,document.getElementById('cv').height-110,F[p1].aura);upd();
+ }else{msg='TOO FAR! MOVE RIGHT'}
+}
 function upd(){document.getElementById('b1').style.width=h1+'%';document.getElementById('b2').style.width=h2+'%';if(h2<=0)end(1);else if(h1<=0)end(0)}
-function end(w){stop();if(w){cn+=50;document.getElementById('cn').innerText=cn;alert('VICTORY! +50 Coins 🪙')}else alert('DEFEAT!');show('lobby')}
+function end(w){stop();if(w){cn+=50;document.getElementById('cn').innerText=cn;alert('VICTORY! +50 Coins')}else alert('DEFEAT!');show('lobby')}
 function quit(){stop();show('lobby')}
-function stop(){clearInterval(lp1);clearInterval(lp2)}
+function stop(){running=0;clearInterval(lp1);clearInterval(lp2);cancelAnimationFrame(raf)}
 function mkRoom(){var c=Math.random().toString(36).substring(2,6).toUpperCase();document.getElementById('rc').value=c;alert('Room Code: '+c)}
-function jnRoom(){var c=document.getElementById('rc').value.trim();if(c.length==4){play(9,1100,'1V1');document.getElementById('msg').innerText='ROOM: '+c.toUpperCase()}else alert('Enter 4-char code')}
+function jnRoom(){var c=document.getElementById('rc').value.trim();if(c.length==4){play(9,1050,'1V1');msg='ROOM: '+c.toUpperCase()}else alert('Enter 4-char code')}
 </script>
 </body>
 </html>
-
