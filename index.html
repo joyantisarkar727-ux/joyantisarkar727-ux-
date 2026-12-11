@@ -76,7 +76,7 @@
     justify-content: space-between;
   }
 
-  /* ==================== LOBBY (MATCHING 2548.PNG) ==================== */
+  /* ==================== LOBBY ==================== */
   #lobby {
     padding: 8px 14px;
     background:
@@ -124,7 +124,7 @@
     font-weight: 900;
   }
 
-  /* Main 3-Column Stage: Left Fighter | Center Box | Right Fighter */
+  /* 3-Column Stage: Left Fighter | Center Box | Right Fighter */
   .lobby-stage {
     flex: 1;
     display: flex;
@@ -135,7 +135,7 @@
     overflow: hidden;
   }
   .side-preview {
-    width: 145px;
+    width: 148px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -145,8 +145,8 @@
     z-index: 3;
   }
   .preview-canvas {
-    width: 135px;
-    height: 175px;
+    width: 140px;
+    height: 182px;
     display: block;
   }
   .btn-form-toggle {
@@ -161,7 +161,6 @@
     letter-spacing: 0.4px;
   }
 
-  /* Center Dark Roster Card (Matching 2548.png) */
   .center-card {
     flex: 1;
     max-width: 470px;
@@ -317,7 +316,6 @@
     text-shadow: 0 2px 4px rgba(0,0,0,0.7);
   }
 
-  /* Bottom-Left & Bottom-Right Fighter Nameplates (Matching 2548.png) */
   .nameplate-bar {
     position: absolute;
     bottom: 6px;
@@ -402,7 +400,7 @@
     padding: 7px;
   }
 
-  /* ==================== ARENA SCREEN (MATCHING VIDEO_1.MP4) ==================== */
+  /* ==================== ARENA SCREEN ==================== */
   #arena {
     padding: 0;
   }
@@ -519,13 +517,13 @@
   }
   .shakti-fill-1 {
     height: 100%;
-    width: 40%;
+    width: 45%;
     background: linear-gradient(90deg, #00d2d3, #2ecc71);
     transition: width 0.15s;
   }
   .shakti-fill-2 {
     height: 100%;
-    width: 40%;
+    width: 45%;
     background: linear-gradient(270deg, #00d2d3, #ff6b81);
     transition: width 0.15s;
     float: right;
@@ -551,12 +549,16 @@
     text-shadow: 0 2px 6px #000;
     line-height: 1;
   }
+  .hud-mini-btns {
+    display: flex;
+    gap: 4px;
+  }
   .btn-exit {
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.68);
     border: 1px solid #aaa;
     color: #fff;
-    font-size: 0.6rem;
-    padding: 2px 8px;
+    font-size: 0.58rem;
+    padding: 2px 7px;
     border-radius: 6px;
     font-weight: 800;
   }
@@ -566,7 +568,6 @@
     display: block;
   }
 
-  /* Hit Counter (Right side like video_1.mp4 "3 HITS", "5 HITS") */
   #hit-counter {
     position: absolute;
     right: 22px;
@@ -581,13 +582,13 @@
     z-index: 16;
   }
 
-  /* Cinematic Super Cut-In Bar (Matching 00:23 in video_1.mp4!) */
+  /* Cinematic Super Cut-In Bar */
   #super-cutin {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 24%;
-    background: linear-gradient(90deg, rgba(10, 6, 4, 0.94), rgba(180, 75, 15, 0.92), rgba(10, 6, 4, 0.94));
+    background: linear-gradient(90deg, rgba(10, 6, 4, 0.95), rgba(180, 75, 15, 0.94), rgba(10, 6, 4, 0.95));
     border-top: 2.5px solid #ffeaa7;
     border-bottom: 2.5px solid #ffeaa7;
     padding: 8px 20px;
@@ -609,7 +610,7 @@
     letter-spacing: 1.5px;
   }
   .cutin-move {
-    font-size: 1.55rem;
+    font-size: 1.45rem;
     font-weight: 900;
     font-style: italic;
     color: #ffffff;
@@ -623,7 +624,7 @@
     margin-top: 2px;
   }
 
-  /* Big Center Banner (ROUND 1, GHE KHATAM!, WINNER WINS) */
+  /* Big Center Banner */
   #announce-banner {
     position: absolute;
     inset: 0;
@@ -631,7 +632,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.38);
     z-index: 25;
     pointer-events: none;
     text-align: center;
@@ -740,30 +741,30 @@
   }
 </style>
 </head>
-<body onclick="enforceLandscape()">
+<body onclick="initAudioAndLandscape()">
 
 <div id="rotate-screen">
   <div class="lobby-main-title" style="font-size: 1.5rem;">SHADOW ANIME DUEL</div>
   <p style="color: #d6c5ae; font-size: 0.9rem;">Rotate your phone horizontally to play</p>
-  <button class="btn-play-fs" onclick="enforceLandscape()">LOCK HORIZONTAL & PLAY</button>
+  <button class="btn-play-fs" onclick="initAudioAndLandscape()">LOCK HORIZONTAL & PLAY</button>
 </div>
 
 <div id="app">
-  <!-- ==================== LOBBY SCREEN (MATCHING 2548.PNG) ==================== -->
+  <!-- ==================== LOBBY SCREEN ==================== -->
   <div id="lobby" class="screen active">
     <div class="lobby-top">
       <div class="top-left-stack">
         <button class="pill-dark" onclick="toggleModal('howto-modal', true)">? HOW TO PLAY</button>
-        <button class="pill-dark" onclick="enforceLandscape()">HORIZONTAL LOCK</button>
+        <button class="pill-dark" onclick="initAudioAndLandscape()">HORIZONTAL LOCK</button>
       </div>
       <div class="lobby-main-title">SELECT YOUR FIGHTER</div>
       <button class="pill-vip" onclick="toggleModal('vip-modal', true)">NO-ADS VIP</button>
     </div>
 
     <div class="lobby-stage">
-      <!-- Left Full-Body Preview (1P) -->
+      <!-- Left Full-Body Anime Preview (1P) -->
       <div class="side-preview">
-        <canvas id="prev-p1" class="preview-canvas" width="135" height="175"></canvas>
+        <canvas id="prev-p1" class="preview-canvas" width="140" height="182"></canvas>
         <button class="btn-form-toggle" onclick="toggleLobbyForm(1)">&#10024; FULL FORM PREVIEW</button>
       </div>
 
@@ -803,9 +804,9 @@
         </div>
       </div>
 
-      <!-- Right Full-Body Preview (CPU) -->
+      <!-- Right Full-Body Anime Preview (CPU) -->
       <div class="side-preview">
-        <canvas id="prev-p2" class="preview-canvas" width="135" height="175"></canvas>
+        <canvas id="prev-p2" class="preview-canvas" width="140" height="182"></canvas>
         <button class="btn-form-toggle" onclick="toggleLobbyForm(2)">&#10024; FULL FORM PREVIEW</button>
       </div>
     </div>
@@ -825,7 +826,7 @@
     </div>
   </div>
 
-  <!-- ==================== ARENA SCREEN (MATCHING VIDEO_1.MP4) ==================== -->
+  <!-- ==================== ARENA SCREEN ==================== -->
   <div id="arena" class="screen">
     <div class="hud-bar">
       <div class="fighter-hud">
@@ -849,7 +850,10 @@
       <div class="center-hud">
         <div class="round-tag" id="round-label">ROUND 1</div>
         <div id="timer">60</div>
-        <button class="btn-exit" onclick="exitArena()">EXIT</button>
+        <div class="hud-mini-btns">
+          <button class="btn-exit" id="btn-bgm" onclick="toggleBgm()">BGM: ON</button>
+          <button class="btn-exit" onclick="exitArena()">EXIT</button>
+        </div>
       </div>
 
       <div class="fighter-hud right">
@@ -880,14 +884,14 @@
       <div class="cutin-text">
         <div class="cutin-char" id="cutin-char-name">SATORU GOJO</div>
         <div class="cutin-move" id="cutin-move-name">HOLLOW PURPLE!</div>
-        <div class="cutin-quote" id="cutin-quote-text">"Kyoshiki... Murasaki! Throughout Heaven and Earth, I alone am the honored one!"</div>
+        <div class="cutin-quote" id="cutin-quote-text">"Aasmaan aur dharti ke beech, sirf main hi sabse taqatwar hoon!"</div>
       </div>
     </div>
 
     <!-- Big Center Announcement Banner -->
     <div id="announce-banner">
       <div id="announce-main">ROUND 1</div>
-      <div id="announce-sub">READY... FIGHT!</div>
+      <div id="announce-sub">TAIYAAR HO JAAO... FIGHT!</div>
     </div>
 
     <!-- Virtual Joystick -->
@@ -912,7 +916,7 @@
     <div class="howto-inner">
       <div><b>Stick</b> move &middot; <b>&uarr;</b> jump &middot; <b>&darr;</b> crouch &middot; <b>hold back</b> to block | <b>PUNCH &middot; KICK &middot; GRAB &middot; SUPER</b> (when SHAKTI is full)</div>
       <div style="margin-top:6px;"><b>Specials</b> &rarr; PUNCH &middot; &rarr; KICK &middot; &darr; KICK sweep | <b>Combos</b> P,P,P &middot; P,P,K &middot; P,K,K &middot; K,K</div>
-      <div style="margin-top:6px;color:#ffeaa7;">Fill <b>SHAKTI</b> to 100% and tap <b>SUPER</b> to unleash anime cinematic power + <b>FULL FORM</b> and take <b>30% HP</b>!</div>
+      <div style="margin-top:6px;color:#ffeaa7;">Fill <b>SHAKTI</b> to 100% and tap <b>SUPER</b> to unleash <b>FULL FORM</b> + Hindi dialogue and destroy <b>30% HP</b>!</div>
     </div>
     <button class="btn-got" onclick="toggleModal('howto-modal', false)">GOT IT</button>
   </div>
@@ -946,16 +950,18 @@
 </div>
 
 <script>
+// =========================================================================
+// ANIME FIGHTERS WITH AUTHENTIC HINDI DIALOGUES (SPOKEN BY SLOW MALE VOICE)
+// =========================================================================
 const FIGHTERS = [
   {
     id: 'gojo',
     name: 'GOJO',
     fullName: 'SATORU GOJO',
     superName: 'HOLLOW PURPLE',
-    superQuote: 'Kyoshiki... Murasaki! Throughout Heaven and Earth, I alone am the honored one!',
-    voiceLine: 'Kyoshiki Murasaki! Hollow Purple!',
-    panicQuote: 'What is this limitless pressure?!',
-    taunts: ['Yowai mo! Too slow!', 'Daijobu desho, you are weak.', 'Infinity cannot be touched!'],
+    superQuote: 'Aasmaan aur dharti ke beech, sirf main hi sabse taqatwar hoon! Hollow Purple!',
+    panicQuote: 'Itni khatarnak taqat?!',
+    taunts: ['Bahut dheeme ho tum!', 'Mere paas bhi nahi aa paoge.', 'Anant shakti ka samna karo!'],
     aura: '#a55eea',
     superColor: '#9b59b6'
   },
@@ -964,10 +970,9 @@ const FIGHTERS = [
     name: 'SUKUNA',
     fullName: 'RYOMEN SUKUNA',
     superName: 'MALEVOLENT SHRINE',
-    superQuote: 'Ryoiki Tenkai: Fukuma Mizushi! Know your place, fool!',
-    voiceLine: 'Ryoiki Tenkai! Fukuma Mizushi! Malevolent Shrine!',
-    panicQuote: 'Impossible! Such cursed energy!',
-    taunts: ['Know your place, fool!', 'Stand proud, you are strong.', 'I will slice you to pieces!'],
+    superQuote: 'Apni aukaat mein reh, murkh! Ab dekho mera asli krodh... Malevolent Shrine!',
+    panicQuote: 'Namumkin! Yeh kaisi shakti hai?!',
+    taunts: ['Apni aukaat mein reh!', 'Tumhari himmat kaise hui?', 'Main tumhe tukdon mein kaat dunga!'],
     aura: '#ff3f34',
     superColor: '#c0392b'
   },
@@ -976,10 +981,9 @@ const FIGHTERS = [
     name: 'NARUTO',
     fullName: 'NARUTO UZUMAKI',
     superName: 'BARYON RASENSHURIKEN',
-    superQuote: 'Baryon Mode! Futon: Rasenshuriken! Dattebayo!',
-    voiceLine: 'Baryon Mode! Rasenshuriken! Dattebayo!',
-    panicQuote: 'Whoa! That chakra is massive!',
-    taunts: ['I never go back on my word!', 'Believe it! Dattebayo!', 'Here I come!'],
+    superQuote: 'Main apna vaada kabhi nahi todta! Baryon Mode... Rasenshuriken!',
+    panicQuote: 'Arre baap re! Bahut tez hamla hai!',
+    taunts: ['Main kabhi haar nahi manunga!', 'Yeh hai mera ninja tareeka!', 'Taiyaar ho jaao!'],
     aura: '#ff9f43',
     superColor: '#ff6b22'
   },
@@ -988,10 +992,9 @@ const FIGHTERS = [
     name: 'TANJIRO',
     fullName: 'TANJIRO KAMADO',
     superName: 'HINOKAMI KAGURA',
-    superQuote: 'Hinokami Kagura: Enbu! Sun Breathing Dragon Halo!',
-    voiceLine: 'Hinokami Kagura! Clear Blue Sky!',
-    panicQuote: 'Such intense blazing heat!',
-    taunts: ['I see the opening thread!', 'Total Concentration Breathing!', 'I will not give up!'],
+    superQuote: 'Hinokami Kagura! Suraj ki pavitra aag se tujhe khatam karunga!',
+    panicQuote: 'Kitni tez garmi aur shakti hai!',
+    taunts: ['Mujhe kamzori dikh gayi hai!', 'Poori taqat se ladunga!', 'Main peeche nahi hatunga!'],
     aura: '#ff4757',
     superColor: '#e84118'
   },
@@ -1000,10 +1003,9 @@ const FIGHTERS = [
     name: 'GOKU',
     fullName: 'SON GOKU',
     superName: 'GOD KAMEHAMEHA',
-    superQuote: 'Ka... Me... Ha... Me... HAAA!! Super Saiyan Blue Power!',
-    voiceLine: 'Ka Me Ha Me Haaaa!',
-    panicQuote: 'His power level is off the charts!',
-    taunts: ['Let us fight at full power!', 'You are pretty strong!', 'Ultra Instinct reflexes!'],
+    superQuote: 'Ab dekho meri asli taqat! Ka... Me... Ha... Me... Haaa!',
+    panicQuote: 'Iski taqat toh had se zyada badh gayi!',
+    taunts: ['Chalo poori taqat se ladte hain!', 'Tum kaafi mazboot ho!', 'Maza aa raha hai!'],
     aura: '#00d2d3',
     superColor: '#0984e3'
   },
@@ -1012,10 +1014,9 @@ const FIGHTERS = [
     name: 'LUFFY',
     fullName: 'MONKEY D. LUFFY',
     superName: 'BAJRANG GUN',
-    superQuote: 'Gear Fifth! Gomu Gomu no... BAJRANG GUN!!',
-    voiceLine: 'Gear Five! Gomu Gomu no Bajrang Gun!',
-    panicQuote: 'What kind of crazy rubber power is this?!',
-    taunts: ['Shishishi! This is my peak!', 'I am gonna be King of the Pirates!', 'Gomu Gomu no Jet Pistol!'],
+    superQuote: 'Gear Five! Main hi banunga Pirates ka Raja! Gomu Gomu no Bajrang Gun!',
+    panicQuote: 'Yeh kaisa ajeeb aur khatarnak hamla hai?!',
+    taunts: ['Main bilkul nahi darne wala!', 'Dekho mera naya roop!', 'Ab meri baari hai!'],
     aura: '#ffffff',
     superColor: '#ffeaa7'
   }
@@ -1023,7 +1024,7 @@ const FIGHTERS = [
 
 let p1Idx = 0; // GOJO
 let p2Idx = 1; // SUKUNA
-let pickTarget = 1; // 1 = PLAY AS, 2 = FIGHT AGAINST
+let pickTarget = 1;
 let lobbyForm1 = false, lobbyForm2 = false;
 let stageIdx = 0;
 let aiLevel = 3; // Default HARD
@@ -1060,21 +1061,144 @@ let aiActionQueue = [];
 let aiBrainTimer = 0;
 let aiMode = 'neutral';
 
-function speakText(txt, pitchVal, rateVal) {
+// =========================================================================
+// HUMAN-LIKE SLOW MALE HINDI VOICE ENGINE
+// =========================================================================
+let cachedVoices = [];
+function loadVoices() {
+  if ('speechSynthesis' in window) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speakHindiMaleSlow(txt) {
   try {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.rate = rateVal || 0.98;
-      u.pitch = pitchVal || 0.85;
-      window.speechSynthesis.speak(u);
-    }
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'hi-IN';
+
+    // Pick a natural Indian/Hindi male voice if available
+    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+    const hindiMale = voices.find(v =>
+      (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('in')) &&
+      (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('ravi') || v.name.toLowerCase().includes('hemant') || v.name.toLowerCase().includes('madhur') || v.name.toLowerCase().includes('prabhat'))
+    ) || voices.find(v => v.lang.toLowerCase().includes('hi'));
+
+    if (hindiMale) u.voice = hindiMale;
+    // Slow, calm, deep young male cadence ("akta chele aste aste bolba")
+    u.rate = 0.80;
+    u.pitch = 0.84;
+    u.volume = 1.0;
+    window.speechSynthesis.speak(u);
   } catch (e) {}
 }
 
+// =========================================================================
+// ANIME BATTLE BACKGROUND MUSIC (WEB AUDIO API SYNTHESIZER)
+// =========================================================================
+let audioCtx = null;
+let bgmTimer = null;
+let bgmEnabled = true;
+let bgmStep = 0;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playBgmStep() {
+  if (!bgmEnabled || !isRunning || !audioCtx) return;
+  const now = audioCtx.currentTime;
+
+  // Dramatic Anime Shamisen / Synth Melody (D Minor / Japanese Hirajoshi Scale)
+  const melody = [293.66, 329.63, 349.23, 440.00, 466.16, 440.00, 349.23, 329.63,
+                  293.66, 440.00, 523.25, 466.16, 440.00, 349.23, 329.63, 293.66];
+  const bass   = [73.42,  73.42,  87.31,  87.31,  98.00,  98.00,  82.41,  82.41];
+
+  const noteFreq = melody[bgmStep % melody.length];
+  const bassFreq = bass[Math.floor(bgmStep / 2) % bass.length];
+
+  // Lead pluck
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(noteFreq, now);
+  gain.gain.setValueAtTime(0.055, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.25);
+
+  // Deep Bass & Taiko Drum beat every 2 steps
+  if (bgmStep % 2 === 0) {
+    const bOsc = audioCtx.createOscillator();
+    const bGain = audioCtx.createGain();
+    bOsc.type = 'sine';
+    bOsc.frequency.setValueAtTime(bassFreq, now);
+    bOsc.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+    bGain.gain.setValueAtTime(0.11, now);
+    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    bOsc.connect(bGain);
+    bGain.connect(audioCtx.destination);
+    bOsc.start(now);
+    bOsc.stop(now + 0.26);
+  }
+
+  bgmStep++;
+}
+
+function startBgm() {
+  initAudio();
+  stopBgm();
+  if (!bgmEnabled) return;
+  bgmStep = 0;
+  bgmTimer = setInterval(playBgmStep, 230);
+}
+
+function stopBgm() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+}
+
+function toggleBgm() {
+  bgmEnabled = !bgmEnabled;
+  document.getElementById('btn-bgm').innerText = bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
+  if (bgmEnabled && isRunning) startBgm();
+  else stopBgm();
+}
+
+function playHitSfx(heavy) {
+  if (!bgmEnabled || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = heavy ? 'sawtooth' : 'square';
+  osc.frequency.setValueAtTime(heavy ? 150 : 210, now);
+  osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+  gain.gain.setValueAtTime(heavy ? 0.14 : 0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.14);
+}
+
 function setSpeech(playerNum, text, frames) {
-  if (playerNum === 1) speech1 = { text, timer: frames || 85 };
-  else speech2 = { text, timer: frames || 85 };
+  if (playerNum === 1) speech1 = { text, timer: frames || 95 };
+  else speech2 = { text, timer: frames || 95 };
 }
 
 function showCenterCallout(text, color) {
@@ -1138,343 +1262,434 @@ function quickRandomFight() {
 }
 
 // =========================================================================
-// ANIME CHARACTER RENDERER (GOJO, SUKUNA, NARUTO, TANJIRO, GOKU, LUFFY)
+// HIGH-DETAIL ANIME CHARACTER ART RENDERER
+// Authentic anime anatomy, layered hair, eyes, clothing folds & Full Forms
 // =========================================================================
 function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDown) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(dir, 1);
 
-  // Ground Shadow
+  // Ground Contact Shadow
   ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
   ctx.beginPath();
-  ctx.ellipse(0, 2, isDown ? 42 : 30, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 2, isDown ? 44 : 28, 6.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (isDown) {
     ctx.rotate(-Math.PI / 2);
     ctx.translate(10, 0);
   } else if (isCrouch) {
-    ctx.scale(1.06, 0.72);
+    ctx.scale(1.06, 0.74);
   }
 
-  const bob = Math.sin(t * 0.14) * 2.5;
-  const walkSwing = state === 'walk' ? Math.sin(t * 0.38) * 12 : 0;
+  // Slow, natural breathing & slow deliberate walking stride
+  const bob = state === 'walk' ? Math.abs(Math.sin(t * 0.16)) * -2.2 : Math.sin(t * 0.11) * 1.8;
+  const walkSwing = state === 'walk' ? Math.sin(t * 0.16) * 9.5 : 0;
 
-  // Full Form Aura & Signature Transformations
+  // Full Form Power Aura & Signature Transformations
   if (isFull || state === 'super') {
     ctx.save();
-    ctx.shadowBlur = 28;
+    ctx.shadowBlur = 30;
     ctx.shadowColor = f.aura;
-    const auraGrad = ctx.createRadialGradient(0, -55, 8, 0, -55, 65);
-    auraGrad.addColorStop(0, f.aura + '88');
+    const auraGrad = ctx.createRadialGradient(0, -58, 6, 0, -58, 68);
+    auraGrad.addColorStop(0, f.aura + '99');
+    auraGrad.addColorStop(0.6, f.aura + '33');
     auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = auraGrad;
     ctx.beginPath();
-    ctx.ellipse(0, -56, 40 + Math.sin(t * 0.3) * 4, 70, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -58, 40 + Math.sin(t * 0.22) * 4, 72, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (f.id === 'sukuna') {
-      // Sukuna Extra Pair of King of Curses Arms in Full Form!
-      ctx.fillStyle = '#f8c291';
+    if (f.id === 'gojo') {
+      // Orbiting Cursed Technique Red & Blue Spheres!
+      const ox = Math.cos(t * 0.12) * 34;
+      const oy = Math.sin(t * 0.12) * 14;
+      ctx.fillStyle = '#00d2d3';
+      ctx.beginPath(); ctx.arc(ox, -66 + oy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff4757';
+      ctx.beginPath(); ctx.arc(-ox, -66 - oy, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (f.id === 'sukuna') {
+      // King of Curses Extra Second Pair of Arms!
+      ctx.fillStyle = '#f5cba7';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(-24, -64 + bob, 14, 9, 4);
-      ctx.roundRect(14, -62 + bob, 20, 9, 4);
+      ctx.roundRect(-24, -66 + bob, 14, 8, 4);
+      ctx.roundRect(14, -64 + bob, 20, 8, 4);
       ctx.fill();
+      ctx.stroke();
     } else if (f.id === 'naruto') {
+      // Baryon Mode Swirling Kurama Chakra Tails!
       ctx.strokeStyle = '#ff9f43';
       ctx.lineWidth = 5;
-      for (let tl = -1; tl <= 1; tl++) {
+      for (let tl = -2; tl <= 2; tl++) {
         ctx.beginPath();
-        ctx.moveTo(-10, -42);
-        ctx.quadraticCurveTo(-36, -65 + tl * 18 + Math.sin(t * 0.25 + tl) * 8, -48, -90 + tl * 20);
+        ctx.moveTo(-10, -44);
+        ctx.quadraticCurveTo(-36, -65 + tl * 14 + Math.sin(t * 0.2 + tl) * 7, -50, -92 + tl * 16);
         ctx.stroke();
       }
     } else if (f.id === 'luffy') {
+      // Gear 5 White Cloud Hagoromo Scarf
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 7;
+      ctx.lineWidth = 7.5;
       ctx.beginPath();
-      ctx.arc(0, -68 + bob, 26, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.arc(0, -70 + bob, 27, Math.PI * 0.85, Math.PI * 2.15);
       ctx.stroke();
     } else if (f.id === 'tanjiro') {
+      // Hinokami Kagura Sun Dragon Halo Ring
       ctx.strokeStyle = '#ff4757';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(-4, -58 + bob, 34, 0, Math.PI * 2);
+      ctx.arc(-4, -60 + bob, 36, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  let pantCol = '#1e272e', topCol1 = '#2d3436', topCol2 = '#111111', beltCol = '#111111', hairCol1 = '#222222', hairCol2 = '#000000';
+  // Character-Specific Authentic Palette
+  let pantCol = '#191d26', topCol1 = '#232936', topCol2 = '#11141c', beltCol = '#111111';
+  let skin1 = '#ffe5c4', skin2 = '#e5b887';
+  let hairCol1 = '#222', hairCol2 = '#000', hairHighlight = '#555';
 
   if (f.id === 'gojo') {
-    pantCol = '#191d26'; topCol1 = '#232936'; topCol2 = '#11141c'; beltCol = '#d4af37'; hairCol1 = '#ffffff'; hairCol2 = '#dfe6e9';
+    // Jujutsu High Dark Navy-Black High-Collar Uniform + Snow White Hair
+    pantCol = '#151924'; topCol1 = '#1e2433'; topCol2 = '#0f121a'; beltCol = '#d4af37';
+    hairCol1 = '#ffffff'; hairCol2 = '#cfd9df'; hairHighlight = '#ffffff';
   } else if (f.id === 'sukuna') {
-    pantCol = '#1e272e'; topCol1 = isFull ? '#2c0707' : '#f5f6fa'; topCol2 = isFull ? '#111111' : '#dcdde1';
-    beltCol = '#4b134f'; hairCol1 = '#ff7979'; hairCol2 = '#eb4d4b';
+    // White Kimono with Black Trim + Pink-Salmon Spiky Hair + Cursed Tattoos
+    pantCol = '#1b1e24'; topCol1 = isFull ? '#2b0909' : '#f8f9fa'; topCol2 = isFull ? '#120303' : '#dfe4ea';
+    beltCol = '#4a154b'; hairCol1 = '#ff7675'; hairCol2 = '#d63031'; hairHighlight = '#fab1a0';
   } else if (f.id === 'naruto') {
-    pantCol = isFull ? '#f39c12' : '#e67e22'; topCol1 = isFull ? '#ffeaa7' : '#ff793f'; topCol2 = isFull ? '#f39c12' : '#1e272e';
-    beltCol = '#1e272e'; hairCol1 = isFull ? '#fff200' : '#f1c40f'; hairCol2 = '#f39c12';
+    // Shippuden Orange & Black Tracksuit (Glowing Golden in Baryon/Kurama Mode)
+    pantCol = isFull ? '#f39c12' : '#ff793f'; topCol1 = isFull ? '#ffeaa7' : '#ff793f';
+    topCol2 = isFull ? '#e67e22' : '#1e272e'; beltCol = '#1e272e';
+    hairCol1 = isFull ? '#fff200' : '#f1c40f'; hairCol2 = '#e67e22'; hairHighlight = '#fff';
   } else if (f.id === 'tanjiro') {
-    pantCol = '#1e272e'; topCol1 = '#10ac84'; topCol2 = '#0b6e53'; beltCol = '#ffffff'; hairCol1 = '#833471'; hairCol2 = '#2c0723';
+    // Green-Black Checkered Haori over Demon Slayer Corps Uniform
+    pantCol = '#191c24'; topCol1 = '#10ac84'; topCol2 = '#096b50'; beltCol = '#ffffff';
+    hairCol1 = '#6d214f'; hairCol2 = '#2c0723'; hairHighlight = '#b33771';
   } else if (f.id === 'goku') {
+    // Turtle Hermit Orange Gi + Blue Belt/Undershirt + Black / SSB Cyan Hair
     pantCol = '#ff6b22'; topCol1 = '#ff6b22'; topCol2 = '#d35400'; beltCol = '#0984e3';
-    hairCol1 = isFull ? '#00d2d3' : '#2d3436'; hairCol2 = isFull ? '#0984e3' : '#000000';
+    hairCol1 = isFull ? '#00f2fe' : '#1e272e'; hairCol2 = isFull ? '#0984e3' : '#000000';
+    hairHighlight = isFull ? '#ffffff' : '#485460';
   } else if (f.id === 'luffy') {
-    pantCol = isFull ? '#ffffff' : '#2980b9'; topCol1 = isFull ? '#ffffff' : '#e74c3c'; topCol2 = isFull ? '#dfe6e9' : '#c0392b';
-    beltCol = isFull ? '#a29bfe' : '#f1c40f'; hairCol1 = isFull ? '#ffffff' : '#1e272e'; hairCol2 = isFull ? '#dfe6e9' : '#000000';
+    // Red Open Vest + Blue Shorts + Yellow Sash (All Pure White in Gear 5)
+    pantCol = isFull ? '#ffffff' : '#2980b9'; topCol1 = isFull ? '#ffffff' : '#e74c3c';
+    topCol2 = isFull ? '#dfe6e9' : '#b33939'; beltCol = isFull ? '#a29bfe' : '#f1c40f';
+    hairCol1 = isFull ? '#ffffff' : '#1e272e'; hairCol2 = isFull ? '#dfe6e9' : '#000000';
+    hairHighlight = isFull ? '#ffffff' : '#485460';
   }
 
-  // Back Leg
+  // 1. Back Leg & Anime Footwear
   ctx.fillStyle = pantCol;
   ctx.beginPath();
-  ctx.roundRect(-14 - walkSwing * 0.45, -36, 11, 32, 5);
+  ctx.roundRect(-12 - walkSwing * 0.45, -38, 10, 33, 4);
   ctx.fill();
-  ctx.fillStyle = (f.id === 'luffy' || f.id === 'sukuna') ? '#d4a373' : '#111';
+  ctx.fillStyle = (f.id === 'luffy' || f.id === 'sukuna') ? skin2 : '#11141a';
   ctx.beginPath();
-  ctx.roundRect(-15 - walkSwing * 0.45, -8, 15, 8, 3);
+  ctx.roundRect(-13 - walkSwing * 0.45, -8, 14, 8, 3);
   ctx.fill();
 
-  // Front Leg (High Kick or Low Sweep!)
+  // 2. Front Leg (Smooth Walk, High Kick, or Low Sweep)
   ctx.save();
   if (state === 'sweep') {
     ctx.translate(4, -12);
     ctx.rotate(-1.52);
     ctx.fillStyle = pantCol;
-    ctx.fillRect(-5, 0, 11, 46);
+    ctx.fillRect(-5, 0, 10, 46);
     ctx.fillStyle = '#00d2d3';
-    ctx.fillRect(-5, 38, 16, 8);
+    ctx.fillRect(-5, 38, 15, 8);
   } else if (state === 'kick' || state === 'sp_kick') {
-    ctx.translate(6, -34);
+    ctx.translate(5, -36);
     ctx.rotate(-1.24);
     ctx.fillStyle = pantCol;
-    ctx.fillRect(-5, 0, 11, 42);
-    ctx.fillStyle = state === 'sp_kick' ? f.aura : ((f.id === 'luffy' || f.id === 'sukuna') ? '#d4a373' : '#111');
-    ctx.fillRect(-5, 34, 16, 8);
+    ctx.fillRect(-5, 0, 10, 42);
+    ctx.fillStyle = state === 'sp_kick' ? f.aura : ((f.id === 'luffy' || f.id === 'sukuna') ? skin2 : '#11141a');
+    ctx.fillRect(-5, 34, 15, 8);
   } else {
     ctx.fillStyle = pantCol;
     ctx.beginPath();
-    ctx.roundRect(3 + walkSwing * 0.45, -36, 11, 32, 5);
+    ctx.roundRect(2 + walkSwing * 0.45, -38, 10, 33, 4);
     ctx.fill();
-    ctx.fillStyle = (f.id === 'luffy' || f.id === 'sukuna') ? '#d4a373' : '#111';
+    ctx.fillStyle = (f.id === 'luffy' || f.id === 'sukuna') ? skin2 : '#11141a';
     ctx.beginPath();
-    ctx.roundRect(2 + walkSwing * 0.45, -8, 16, 8, 3);
+    ctx.roundRect(1 + walkSwing * 0.45, -8, 15, 8, 3);
     ctx.fill();
   }
   ctx.restore();
 
-  // Torso
-  const torsoGrad = ctx.createLinearGradient(-16, -74, 16, -32);
+  // 3. Athletic Anime Torso
+  const torsoGrad = ctx.createLinearGradient(-14, -76, 14, -34);
   torsoGrad.addColorStop(0, topCol1);
   torsoGrad.addColorStop(1, topCol2);
   ctx.fillStyle = torsoGrad;
   ctx.beginPath();
-  ctx.roundRect(-15, -74 + bob, 30, 42, 7);
+  ctx.roundRect(-13, -76 + bob, 26, 42, 6);
   ctx.fill();
 
-  // Character Outfit Details
+  // Authentic Outfit Details
   if (f.id === 'gojo') {
-    ctx.fillStyle = '#141821';
-    ctx.fillRect(-13, -78 + bob, 26, 8);
+    // High Jujutsu Collar + Swirl Gold Button
+    ctx.fillStyle = '#10141f';
+    ctx.fillRect(-11, -81 + bob, 22, 8);
     ctx.fillStyle = '#f1c40f';
     ctx.beginPath();
-    ctx.arc(6, -66 + bob, 2.5, 0, Math.PI * 2);
+    ctx.arc(6, -68 + bob, 2.3, 0, Math.PI * 2);
     ctx.fill();
   } else if (f.id === 'sukuna') {
-    // Black Kimono Trim + Cursed Markings on Chest/Arms
+    // Kimono Lapel + Black Cursed Markings
     ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.moveTo(-6, -74 + bob); ctx.lineTo(8, -50 + bob);
+    ctx.moveTo(-6, -76 + bob); ctx.lineTo(7, -50 + bob);
     ctx.stroke();
     ctx.fillStyle = '#111111';
-    ctx.fillRect(-13, -64 + bob, 6, 3);
-    ctx.fillRect(-13, -56 + bob, 6, 3);
+    ctx.fillRect(-11, -66 + bob, 5, 2.5);
+    ctx.fillRect(-11, -58 + bob, 5, 2.5);
+  } else if (f.id === 'naruto') {
+    // Black Shoulder & Zipper Trim
+    ctx.fillStyle = '#1e272e';
+    ctx.fillRect(-13, -76 + bob, 26, 10);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(4, -76 + bob); ctx.lineTo(4, -42 + bob);
+    ctx.stroke();
   } else if (f.id === 'tanjiro') {
+    // Iconic Green & Black Ichimatsu Checkered Haori
     ctx.fillStyle = '#111111';
-    ctx.fillRect(-13, -70 + bob, 8, 8);
-    ctx.fillRect(3, -70 + bob, 8, 8);
-    ctx.fillRect(-5, -60 + bob, 8, 8);
-    ctx.fillRect(-13, -50 + bob, 8, 8);
-    ctx.fillRect(3, -50 + bob, 8, 8);
+    ctx.fillRect(-11, -72 + bob, 7, 7);
+    ctx.fillRect(3, -72 + bob, 7, 7);
+    ctx.fillRect(-4, -63 + bob, 7, 7);
+    ctx.fillRect(-11, -54 + bob, 7, 7);
+    ctx.fillRect(3, -54 + bob, 7, 7);
   } else if (f.id === 'goku') {
+    // Blue Undershirt V-Neck + Wristbands
     ctx.fillStyle = '#0984e3';
     ctx.beginPath();
-    ctx.moveTo(-6, -74 + bob); ctx.lineTo(8, -74 + bob); ctx.lineTo(2, -62 + bob);
+    ctx.moveTo(-5, -76 + bob); ctx.lineTo(8, -76 + bob); ctx.lineTo(2, -63 + bob);
     ctx.closePath();
     ctx.fill();
   } else if (f.id === 'luffy') {
-    ctx.fillStyle = '#ffeaa7';
-    ctx.fillRect(-4, -73 + bob, 12, 30);
+    // Open Chest + X-Scar
+    ctx.fillStyle = skin1;
+    ctx.fillRect(-3, -75 + bob, 11, 32);
     ctx.strokeStyle = '#c0392b';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(-1, -66 + bob); ctx.lineTo(5, -58 + bob);
-    ctx.moveTo(5, -66 + bob); ctx.lineTo(-1, -58 + bob);
+    ctx.moveTo(0, -68 + bob); ctx.lineTo(5, -60 + bob);
+    ctx.moveTo(5, -68 + bob); ctx.lineTo(0, -60 + bob);
     ctx.stroke();
   }
 
+  // Belt / Sash
   ctx.fillStyle = beltCol;
-  ctx.fillRect(-15, -42 + bob, 30, 6);
+  ctx.fillRect(-13, -43 + bob, 26, 5.5);
 
   // Back Arm
-  ctx.fillStyle = '#f8c291';
+  ctx.fillStyle = skin2;
   ctx.beginPath();
-  ctx.roundRect(-18, -68 + bob, 9, 22, 4);
+  ctx.roundRect(-16, -70 + bob - walkSwing * 0.25, 8, 22, 4);
   ctx.fill();
 
-  // Head
-  const headGrad = ctx.createRadialGradient(-3, -92 + bob, 3, 0, -88 + bob, 16);
-  headGrad.addColorStop(0, '#ffeaa7');
-  headGrad.addColorStop(1, '#e1b12c');
+  // 4. Sculpted Anime Head & Jawline
+  const headGrad = ctx.createRadialGradient(-2, -94 + bob, 2, 0, -90 + bob, 15);
+  headGrad.addColorStop(0, skin1);
+  headGrad.addColorStop(1, skin2);
   ctx.fillStyle = headGrad;
   ctx.beginPath();
-  ctx.arc(1, -88 + bob, 15, 0, Math.PI * 2);
+  ctx.arc(0, -91 + bob, 13.5, Math.PI, 0);
+  ctx.lineTo(13, -86 + bob);
+  ctx.lineTo(3, -77 + bob); // Anime chin point
+  ctx.lineTo(-10, -83 + bob);
+  ctx.closePath();
   ctx.fill();
 
+  // 5. Character-Specific Anime Eyes & Facial Details
   if (f.id === 'gojo') {
     if (!isFull) {
-      ctx.fillStyle = '#0c0c0f';
-      ctx.fillRect(-14, -95 + bob, 30, 10);
+      // Iconic Sleek Black Blindfold
+      ctx.fillStyle = '#0b0c10';
+      ctx.fillRect(-13, -96 + bob, 27, 9);
     } else {
+      // Six Eyes Revealed! Glowing Bright Sky-Blue Anime Eyes
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(4, -91 + bob, 8, 5);
+      ctx.fillRect(3, -92 + bob, 8, 4.5);
       ctx.fillStyle = '#00f2fe';
       ctx.shadowBlur = 10;
       ctx.shadowColor = '#00f2fe';
-      ctx.fillRect(7, -91 + bob, 5, 5);
+      ctx.fillRect(6, -92 + bob, 4.5, 4.5);
       ctx.shadowBlur = 0;
     }
   } else if (f.id === 'sukuna') {
-    // Crimson Eyes + Black Forehead & Cheek Cursed Tattoos
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(5, -90 + bob, 7, 4);
+    ctx.fillRect(4, -92 + bob, 7, 4);
     ctx.fillStyle = '#ff3f34';
-    ctx.fillRect(8, -90 + bob, 4, 4);
+    ctx.fillRect(7, -92 + bob, 3.5, 4);
+    // Cursed Face Tattoos
     ctx.fillStyle = '#111111';
-    ctx.fillRect(-4, -96 + bob, 8, 2.5);
-    ctx.fillRect(2, -83 + bob, 7, 2);
+    ctx.fillRect(-4, -97 + bob, 7, 2);
+    ctx.fillRect(2, -85 + bob, 6, 1.8);
     if (isFull) {
-      // Extra pair of glowing crimson eyes in Full Form!
       ctx.fillStyle = '#ff3f34';
-      ctx.fillRect(6, -85 + bob, 5, 3);
+      ctx.fillRect(5, -87 + bob, 4.5, 2.5);
     }
   } else if (f.id === 'naruto') {
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(5, -90 + bob, 7, 4);
+    ctx.fillRect(4, -92 + bob, 7, 4);
     ctx.fillStyle = isFull ? '#ff3f34' : '#0984e3';
-    ctx.fillRect(8, -90 + bob, 4, 4);
+    ctx.fillRect(7, -92 + bob, 3.5, 4);
+    // Whisker marks
     ctx.strokeStyle = '#636e72';
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(3, -84 + bob); ctx.lineTo(9, -84 + bob);
-    ctx.moveTo(3, -81 + bob); ctx.lineTo(9, -81 + bob);
+    ctx.moveTo(2, -86 + bob); ctx.lineTo(8, -86 + bob);
+    ctx.moveTo(2, -83 + bob); ctx.lineTo(8, -83 + bob);
     ctx.stroke();
+    // Hidden Leaf Headband
     ctx.fillStyle = '#1e272e';
-    ctx.fillRect(-14, -97 + bob, 29, 5);
-    ctx.fillStyle = '#b2bec3';
-    ctx.fillRect(2, -97 + bob, 10, 5);
+    ctx.fillRect(-13, -98 + bob, 27, 4.5);
+    ctx.fillStyle = '#bdc3c7';
+    ctx.fillRect(1, -98 + bob, 9, 4.5);
   } else if (f.id === 'tanjiro') {
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(5, -90 + bob, 7, 4);
+    ctx.fillRect(4, -92 + bob, 7, 4);
     ctx.fillStyle = '#c0392b';
-    ctx.fillRect(8, -90 + bob, 4, 4);
-    ctx.fillStyle = '#b33939';
-    ctx.fillRect(-4, -97 + bob, 7, 5);
+    ctx.fillRect(7, -92 + bob, 3.5, 4);
+    // Demon Slayer Forehead Scar
+    ctx.fillStyle = isFull ? '#ff3f34' : '#833471';
+    ctx.fillRect(-4, -98 + bob, 7, 5);
+    // Hanafuda Earring
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-6, -82 + bob, 4, 7);
+    ctx.fillRect(-6, -84 + bob, 3.5, 6.5);
     ctx.fillStyle = '#ff4757';
-    ctx.fillRect(-6, -80 + bob, 4, 3);
+    ctx.fillRect(-6, -82 + bob, 3.5, 2.5);
   } else if (f.id === 'goku') {
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(5, -90 + bob, 7, 4);
-    ctx.fillStyle = isFull ? '#00d2d3' : '#111111';
-    ctx.fillRect(8, -90 + bob, 4, 4);
+    ctx.fillRect(4, -92 + bob, 7, 4);
+    ctx.fillStyle = isFull ? '#00f2fe' : '#111111';
+    ctx.fillRect(7, -92 + bob, 3.5, 4);
   } else if (f.id === 'luffy') {
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(5, -90 + bob, 7, 4);
+    ctx.fillRect(4, -92 + bob, 7, 4);
     ctx.fillStyle = isFull ? '#ff4757' : '#111111';
-    ctx.fillRect(8, -90 + bob, 4, 4);
+    ctx.fillRect(7, -92 + bob, 3.5, 4);
+    // Cheek scar
+    ctx.strokeStyle = '#b33939';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(4, -85 + bob); ctx.lineTo(8, -85 + bob);
+    ctx.stroke();
+    // Iconic Straw Hat
     if (!isFull) {
       ctx.fillStyle = '#f1c40f';
       ctx.beginPath();
-      ctx.ellipse(0, -98 + bob, 22, 5, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(0, -100 + bob, 21, 4.5, -0.08, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(0, -100 + bob, 12, Math.PI, 0);
+      ctx.arc(0, -102 + bob, 11, Math.PI, 0);
       ctx.fill();
       ctx.fillStyle = '#e74c3c';
-      ctx.fillRect(-11, -101 + bob, 22, 3);
+      ctx.fillRect(-10, -103 + bob, 20, 2.8);
     }
   }
 
-  // Hair
-  const hairGrad = ctx.createLinearGradient(0, -118, 0, -82);
+  // 6. Layered Anime Hair with Highlights
+  const hairGrad = ctx.createLinearGradient(0, -122, 0, -84);
   hairGrad.addColorStop(0, hairCol1);
   hairGrad.addColorStop(1, hairCol2);
   ctx.fillStyle = hairGrad;
   ctx.beginPath();
   if (f.id === 'gojo') {
-    ctx.moveTo(-16, -92 + bob); ctx.lineTo(-22, -112 + bob); ctx.lineTo(-9, -106 + bob);
-    ctx.lineTo(0, -122 + bob); ctx.lineTo(9, -107 + bob); ctx.lineTo(20, -112 + bob); ctx.lineTo(14, -92 + bob);
+    // Tall, sharp white spiky hair
+    ctx.moveTo(-15, -93 + bob);
+    ctx.lineTo(-22, -112 + bob);
+    ctx.lineTo(-10, -107 + bob);
+    ctx.lineTo(-4, -124 + bob);
+    ctx.lineTo(4, -110 + bob);
+    ctx.lineTo(13, -122 + bob);
+    ctx.lineTo(19, -106 + bob);
+    ctx.lineTo(12, -93 + bob);
   } else if (f.id === 'goku') {
-    ctx.moveTo(-16, -90 + bob); ctx.lineTo(-28, -104 + bob); ctx.lineTo(-14, -102 + bob);
-    ctx.lineTo(-22, -118 + bob); ctx.lineTo(-5, -108 + bob); ctx.lineTo(5, -122 + bob);
-    ctx.lineTo(12, -104 + bob); ctx.lineTo(22, -102 + bob); ctx.lineTo(13, -90 + bob);
+    // Classic multi-spike Saiyan hair
+    ctx.moveTo(-15, -91 + bob);
+    ctx.lineTo(-28, -105 + bob);
+    ctx.lineTo(-14, -103 + bob);
+    ctx.lineTo(-22, -120 + bob);
+    ctx.lineTo(-5, -109 + bob);
+    ctx.lineTo(5, -124 + bob);
+    ctx.lineTo(12, -105 + bob);
+    ctx.lineTo(22, -102 + bob);
+    ctx.lineTo(12, -91 + bob);
+  } else if (f.id === 'sukuna') {
+    // Swept-back sharp pink-crimson spikes
+    ctx.moveTo(-15, -92 + bob);
+    ctx.lineTo(-24, -106 + bob);
+    ctx.lineTo(-12, -104 + bob);
+    ctx.lineTo(-14, -118 + bob);
+    ctx.lineTo(-1, -108 + bob);
+    ctx.lineTo(11, -113 + bob);
+    ctx.lineTo(14, -93 + bob);
   } else {
-    ctx.moveTo(-16, -90 + bob); ctx.lineTo(-24, -105 + bob); ctx.lineTo(-10, -100 + bob);
-    ctx.lineTo(-2, -117 + bob); ctx.lineTo(7, -101 + bob); ctx.lineTo(20, -106 + bob); ctx.lineTo(13, -90 + bob);
+    ctx.moveTo(-15, -91 + bob);
+    ctx.lineTo(-23, -106 + bob);
+    ctx.lineTo(-9, -101 + bob);
+    ctx.lineTo(-1, -118 + bob);
+    ctx.lineTo(7, -102 + bob);
+    ctx.lineTo(19, -106 + bob);
+    ctx.lineTo(12, -91 + bob);
   }
   ctx.closePath();
   ctx.fill();
 
-  // Front Arm & Attack Effects
+  // 7. Front Arm & Attack Effects
   ctx.fillStyle = topCol1;
   if (state === 'punch' || state === 'sp_punch' || state === 'grab') {
     ctx.beginPath();
-    ctx.roundRect(6, -68 + bob, 32, 10, 5);
+    ctx.roundRect(5, -70 + bob, 32, 9, 4.5);
     ctx.fill();
-    ctx.fillStyle = state === 'sp_punch' ? f.aura : '#ffeaa7';
+    ctx.fillStyle = state === 'sp_punch' ? f.aura : skin1;
     ctx.beginPath();
-    ctx.arc(40, -63 + bob, state === 'sp_punch' ? 11 : 7, 0, Math.PI * 2);
+    ctx.arc(39, -65 + bob, state === 'sp_punch' ? 11 : 6.5, 0, Math.PI * 2);
     ctx.fill();
     if (state === 'grab') {
       ctx.strokeStyle = '#2ecc71';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(40, -63 + bob, 14, 0, Math.PI * 2);
+      ctx.arc(39, -65 + bob, 14, 0, Math.PI * 2);
       ctx.stroke();
     }
   } else if (state === 'super' || isFull) {
     ctx.beginPath();
-    ctx.roundRect(4, -72 + bob, 22, 10, 5);
+    ctx.roundRect(4, -74 + bob, 22, 9, 4.5);
     ctx.fill();
     ctx.fillStyle = f.aura;
     ctx.shadowBlur = 16;
     ctx.shadowColor = f.aura;
     ctx.beginPath();
-    ctx.arc(30, -67 + bob, 11, 0, Math.PI * 2);
+    ctx.arc(29, -69 + bob, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   } else {
     ctx.beginPath();
-    ctx.roundRect(4, -66 + bob, 14, 10, 4);
+    ctx.roundRect(4, -68 + bob + walkSwing * 0.25, 13, 9, 4);
     ctx.fill();
-    ctx.fillStyle = '#ffeaa7';
+    ctx.fillStyle = skin1;
     ctx.beginPath();
-    ctx.arc(18, -66 + bob, 6, 0, Math.PI * 2);
+    ctx.arc(17, -68 + bob + walkSwing * 0.25, 5.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Tanjiro Katana
+  // Tanjiro Nichirin Katana
   if (f.id === 'tanjiro') {
     ctx.strokeStyle = isFull ? '#ff4757' : '#2d3436';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.8;
     ctx.beginPath();
-    ctx.moveTo(18, -66 + bob);
-    if (state === 'punch' || state === 'sp_punch') ctx.lineTo(60, -66 + bob);
-    else ctx.lineTo(38, -102 + bob);
+    ctx.moveTo(17, -68 + bob);
+    if (state === 'punch' || state === 'sp_punch') ctx.lineTo(58, -68 + bob);
+    else ctx.lineTo(36, -104 + bob);
     ctx.stroke();
   }
 
@@ -1499,7 +1714,7 @@ function drawPortrait(canvas, fighter, isFull) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.scale(0.86, 0.86);
-  drawAnimeCharacter(ctx, fighter, 24, 106, 1, 'idle', 2, isFull || false, false, false);
+  drawAnimeCharacter(ctx, fighter, 24, 108, 1, 'idle', 2, isFull || false, false, false);
   ctx.restore();
 }
 
@@ -1540,15 +1755,15 @@ function lobbyPreviewLoop() {
     const ctx1 = c1.getContext('2d');
     ctx1.clearRect(0, 0, c1.width, c1.height);
     ctx1.save();
-    ctx1.scale(1.22, 1.22);
-    drawAnimeCharacter(ctx1, FIGHTERS[p1Idx], 54, 134, 1, 'idle', lobbyTick, lobbyForm1, false, false);
+    ctx1.scale(1.24, 1.24);
+    drawAnimeCharacter(ctx1, FIGHTERS[p1Idx], 55, 138, 1, 'idle', lobbyTick, lobbyForm1, false, false);
     ctx1.restore();
 
     const ctx2 = c2.getContext('2d');
     ctx2.clearRect(0, 0, c2.width, c2.height);
     ctx2.save();
-    ctx2.scale(1.22, 1.22);
-    drawAnimeCharacter(ctx2, FIGHTERS[p2Idx], 56, 134, -1, 'idle', lobbyTick + 15, lobbyForm2, false, false);
+    ctx2.scale(1.24, 1.24);
+    drawAnimeCharacter(ctx2, FIGHTERS[p2Idx], 58, 138, -1, 'idle', lobbyTick + 15, lobbyForm2, false, false);
     ctx2.restore();
   }
   lobbyAnimFrame = requestAnimationFrame(lobbyPreviewLoop);
@@ -1561,6 +1776,7 @@ const joyKnob = document.getElementById('joystick-knob');
 
 function updateJoystick(e) {
   e.preventDefault();
+  initAudio();
   const touch = e.touches ? e.touches[0] : e;
   const rect = joyZone.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
@@ -1587,7 +1803,8 @@ joyZone.addEventListener('touchend', () => {
   joyKnob.style.transform = 'translate(0px, 0px)';
 });
 
-function enforceLandscape() {
+function initAudioAndLandscape() {
+  initAudio();
   const el = document.documentElement;
   if (!document.fullscreenElement && el.requestFullscreen) {
     el.requestFullscreen().then(() => {
@@ -1617,11 +1834,11 @@ function switchScreen(name) {
 }
 
 function startSeries() {
+  initAudioAndLandscape();
   currentRound = 1;
   p1Wins = 0;
   p2Wins = 0;
   updateRoundDots();
-  enforceLandscape();
   switchScreen('arena');
   setupRound();
 }
@@ -1642,8 +1859,8 @@ function setupRound() {
   hp2 = 100;
   shakti1 = 45;
   shakti2 = 45;
-  x1 = canvas.width * 0.27;
-  x2 = canvas.width * 0.73;
+  x1 = canvas.width * 0.28;
+  x2 = canvas.width * 0.72;
   y1 = 0;
   y2 = 0;
   vy1 = 0;
@@ -1678,6 +1895,8 @@ function setupRound() {
   aiActionQueue = [];
 
   const rText = currentRound === 3 ? 'FINAL ROUND' : 'ROUND ' + currentRound;
+  const hindiRoundSpoken = currentRound === 3 ? 'Final Round... Taiyaar ho jaao... Fight!' : (currentRound === 2 ? 'Round Do... Taiyaar ho jaao... Fight!' : 'Round Ek... Taiyaar ho jaao... Fight!');
+
   document.getElementById('round-label').innerText = rText;
   document.getElementById('hud-name-1').innerText = FIGHTERS[p1Idx].name;
   document.getElementById('hud-name-2').innerText = FIGHTERS[p2Idx].name + ' CPU';
@@ -1688,12 +1907,14 @@ function setupRound() {
   updateHUD();
   stopMatchLoops();
   isRunning = true;
+  startBgm();
   gameLoop();
 
-  // Opening taunt bubble like video_1.mp4!
+  // Speak "Round 1... Taiyaar ho jaao... Fight!" in slow Hindi male voice BEFORE fight starts!
+  speakHindiMaleSlow(hindiRoundSpoken);
   setSpeech(2, FIGHTERS[p2Idx].taunts[0], 110);
 
-  showBanner(rText, 'READY... FIGHT!', 1300, () => {
+  showBanner(rText, 'TAIYAAR HO JAAO... FIGHT!', 2100, () => {
     roundActive = true;
   });
 
@@ -1708,8 +1929,7 @@ function setupRound() {
 }
 
 // =========================================================================
-// CINEMATIC ANIME SUPER POWER CUTSCENE + DIALOGUE + FULL FORM + 30% HP
-// Matches 00:23 - 00:28 of video_1.mp4!
+// CINEMATIC ANIME SUPER POWER + HINDI MALE SLOW DIALOGUE + FULL FORM + 30% HP
 // =========================================================================
 function triggerCinematicSuper(ownerNum) {
   if (superCutscene) return;
@@ -1732,7 +1952,6 @@ function triggerCinematicSuper(ownerNum) {
   }
   updateHUD();
 
-  // 1. Show Cut-In Bar with Portrait, Super Name & Anime Dialogue + Speech!
   const cutin = document.getElementById('super-cutin');
   document.getElementById('cutin-char-name').innerText = attacker.fullName + ' (FULL FORM)';
   document.getElementById('cutin-move-name').innerText = attacker.superName + '!';
@@ -1740,24 +1959,25 @@ function triggerCinematicSuper(ownerNum) {
   drawPortrait(document.getElementById('cutin-port'), attacker, true);
   cutin.style.display = 'flex';
 
-  setSpeech(ownerNum, attacker.superName + '!!', 120);
-  setSpeech(isP1 ? 2 : 1, defender.panicQuote, 120);
-  speakText(attacker.voiceLine, isP1 ? 0.9 : 0.78, 1.02);
+  setSpeech(ownerNum, attacker.superName + '!!', 130);
+  setSpeech(isP1 ? 2 : 1, defender.panicQuote, 130);
 
-  // 2. Spawn Anime Signature Super Visuals after 950ms
+  // Slow Hindi Male Voice Dialogue!
+  speakHindiMaleSlow(attacker.superQuote);
+
   setTimeout(() => {
     const canvas = document.getElementById('game-canvas');
     const groundY = canvas.height - 56;
+    playHitSfx(true);
 
     if (attacker.id === 'sukuna') {
-      // Malevolent Shrine: Rapid Cursed Slashes across opponent!
       const targetX = isP1 ? x2 : x1;
       for (let s = 0; s < 16; s++) {
         slashes.push({
           x: targetX + (Math.random() - 0.5) * 90,
           y: groundY - 20 - Math.random() * 85,
           ang: (Math.random() - 0.5) * 2.4,
-          life: 26
+          life: 28
         });
       }
     }
@@ -1766,24 +1986,23 @@ function triggerCinematicSuper(ownerNum) {
       owner: ownerNum,
       fighterId: attacker.id,
       x: isP1 ? x1 + 42 : x2 - 42,
-      vx: isP1 ? 20 : -20,
+      vx: isP1 ? 15 : -15,
       dmg: 30,
       color: attacker.superColor,
       aura: attacker.aura
     });
-  }, 950);
+  }, 1400);
 
-  // 3. Close Cut-In and Resume Action
   setTimeout(() => {
     cutin.style.display = 'none';
     if (isP1) state1 = '';
     else state2 = '';
     superCutscene = false;
-  }, 1500);
+  }, 2100);
 }
 
 // =========================================================================
-// HUMAN-LIKE PRO ROBOT AI (MATCHING VIDEO_1.MP4 AGGRESSIVE GAMEPLAY)
+// HUMAN-LIKE PRO ROBOT AI (WALKS SLOWLY & STEADILY, NEVER RUNS FAST)
 // =========================================================================
 function updateHumanProRobot(w, groundY) {
   if (!roundActive || superCutscene) return;
@@ -1794,10 +2013,10 @@ function updateHumanProRobot(w, groundY) {
   const dist = x2 - x1;
 
   // 1. Dodge incoming Super Blasts
-  const incomingBlast = blasts.find(b => b.owner === 1 && b.x > x2 - 230 && b.x < x2 + 20);
+  const incomingBlast = blasts.find(b => b.owner === 1 && b.x > x2 - 210 && b.x < x2 + 20);
   if (incomingBlast) {
     if (y2 === 0 && Math.random() < 0.24 * aiLevel) {
-      vy2 = -15;
+      vy2 = -14.5;
       isBlocking2 = false;
     } else {
       isBlocking2 = true;
@@ -1806,14 +2025,14 @@ function updateHumanProRobot(w, groundY) {
   }
 
   // 2. Jump over Player's Low Sweep
-  if (state1 === 'sweep' && dist < 145 && y2 === 0 && Math.random() < 0.3 * aiLevel) {
-    vy2 = -15;
+  if (state1 === 'sweep' && dist < 140 && y2 === 0 && Math.random() < 0.3 * aiLevel) {
+    vy2 = -14.5;
     isBlocking2 = false;
     return;
   }
 
   // 3. Smart Block & Counter-Punish
-  if ((state1 === 'punch' || state1 === 'kick' || state1 === 'sp_punch' || state1 === 'sp_kick') && dist < 138) {
+  if ((state1 === 'punch' || state1 === 'kick' || state1 === 'sp_punch' || state1 === 'sp_kick') && dist < 135) {
     if (Math.random() < 0.32 * aiLevel) {
       isBlocking2 = true;
       aiActionQueue = [];
@@ -1836,24 +2055,15 @@ function updateHumanProRobot(w, groundY) {
     return;
   }
 
-  // 6. Tactical Human Decision Brain (Aerial Kick In, Multi-Hit Combos, Sweep, Grab)
+  // 6. Tactical Human Decision Brain (Slow walking pace + smart combos)
   aiBrainTimer--;
   if (aiBrainTimer <= 0) {
-    aiBrainTimer = Math.max(5, 20 - aiLevel * 5);
+    aiBrainTimer = Math.max(8, 24 - aiLevel * 5);
 
-    if (dist > 145) {
-      if (dist < 240 && y2 === 0 && Math.random() < 0.35 * (aiLevel / 3)) {
-        // Jump-in flying kick like video_1.mp4!
-        vy2 = -13.5;
-        aiMode = 'rush';
-        aiActionQueue = ['kick', 'punch', 'kick'];
-      } else if (dist < 210 && Math.random() < 0.3) {
-        aiActionQueue = [Math.random() < 0.5 ? 'sp_punch' : 'sp_kick'];
-      } else {
-        aiMode = 'rush';
-      }
-    } else if (dist < 66 && Math.random() < 0.22) {
-      aiMode = 'retreat';
+    if (dist > 125) {
+      aiMode = 'walk_in';
+    } else if (dist < 64 && Math.random() < 0.25) {
+      aiMode = 'walk_back';
     } else {
       if (isBlocking1) {
         aiActionQueue = [Math.random() < 0.65 ? 'grab' : 'sweep'];
@@ -1870,12 +2080,13 @@ function updateHumanProRobot(w, groundY) {
     }
   }
 
-  const moveSpd = 3.8 + aiLevel * 1.15;
-  if (aiMode === 'rush' && dist > 90) {
-    x2 = Math.max(x1 + 65, x2 - moveSpd);
+  // Slow, deliberate walking speed ("charector gulo aste aste hatba, douraba na")
+  const walkSpeed = 1.65 + aiLevel * 0.28;
+  if (aiMode === 'walk_in' && dist > 92) {
+    x2 = Math.max(x1 + 65, x2 - walkSpeed);
     if (!state2) state2 = 'walk';
-  } else if (aiMode === 'retreat' && x2 < w - 55) {
-    x2 = Math.min(w - 50, x2 + moveSpd);
+  } else if (aiMode === 'walk_back' && x2 < w - 55) {
+    x2 = Math.min(w - 50, x2 + walkSpeed * 0.85);
     if (!state2) state2 = 'walk';
   } else if (state2 === 'walk') {
     state2 = '';
@@ -1888,19 +2099,19 @@ function updateHumanProRobot(w, groundY) {
 
 function executeRobotAttack(type, groundY) {
   state2 = type;
-  const dur = (type === 'sp_punch' || type === 'sp_kick' || type === 'sweep') ? 250 : 185;
+  const dur = (type === 'sp_punch' || type === 'sp_kick' || type === 'sweep') ? 260 : 200;
   setTimeout(() => { state2 = ''; }, dur);
 
   if (type === 'sp_punch' || type === 'sp_kick') {
-    x2 = Math.max(x1 + 65, x2 - 48);
+    x2 = Math.max(x1 + 65, x2 - 26);
   }
 
   const dist = Math.abs(x2 - x1);
-  const range = (type === 'kick' || type === 'sp_kick' || type === 'sweep') ? 138 : 116;
+  const range = (type === 'kick' || type === 'sp_kick' || type === 'sweep') ? 136 : 114;
 
   if (dist <= range && knockdown1 === 0) {
     const now = Date.now();
-    if (now - p2LastAtkTime < 950) {
+    if (now - p2LastAtkTime < 1050) {
       p2Seq.push(type);
       p2Hits++;
     } else {
@@ -1919,20 +2130,22 @@ function executeRobotAttack(type, groundY) {
         addPopup(x1, groundY - 88, 'LOW BLOCK', '#00d2d3');
         return;
       }
+      playHitSfx(true);
       knockdown1 = 36;
       hp1 = Math.max(0, hp1 - 12);
       shakti2 = Math.min(100, shakti2 + 18);
       shakeFrames = 8;
       spawnSparks(x1, groundY - 25, FIGHTERS[p2Idx].aura);
       showCenterCallout(FIGHTERS[p2Idx].name + ' SWEEP!', '#ff9f43');
-      setSpeech(2, FIGHTERS[p2Idx].taunts[Math.floor(Math.random() * 3)], 75);
+      setSpeech(2, FIGHTERS[p2Idx].taunts[Math.floor(Math.random() * 3)], 85);
       updateHUD();
       return;
     }
 
     if (type === 'grab') {
+      playHitSfx(true);
       hp1 = Math.max(0, hp1 - 14);
-      x1 = Math.max(45, x1 - 48);
+      x1 = Math.max(45, x1 - 42);
       stun1 = 16;
       shakti2 = Math.min(100, shakti2 + 20);
       shakeFrames = 7;
@@ -1948,11 +2161,11 @@ function executeRobotAttack(type, groundY) {
       return;
     }
 
-    // Counter hit check!
     if (state1) {
       showCenterCallout('COUNTER!', '#ffeaa7');
     }
 
+    playHitSfx(isFinisher);
     let baseDmg = type === 'sp_kick' ? 14 : type === 'sp_punch' ? 12 : type === 'kick' ? 9 : 7;
     if (isFinisher) baseDmg += 6;
     const finalDmg = Math.round(baseDmg * (0.72 + aiLevel * 0.18) * (fullForm2 ? 1.25 : 1));
@@ -1961,9 +2174,9 @@ function executeRobotAttack(type, groundY) {
     stun1 = 12;
     if (isFinisher) {
       knockdown1 = 32;
-      x1 = Math.max(45, x1 - 45);
+      x1 = Math.max(45, x1 - 40);
       showCenterCallout('NON-STOP ' + FIGHTERS[p2Idx].name + ' COMBO!', '#ff9f43');
-      setSpeech(2, FIGHTERS[p2Idx].taunts[Math.floor(Math.random() * 3)], 80);
+      setSpeech(2, FIGHTERS[p2Idx].taunts[Math.floor(Math.random() * 3)], 85);
     }
     shakti1 = Math.min(100, shakti1 + 10);
     shakti2 = Math.min(100, shakti2 + 18);
@@ -1975,11 +2188,10 @@ function executeRobotAttack(type, groundY) {
 }
 
 // =========================================================================
-// 3D-PERSPECTIVE STADIUM, CROWD & MANDALA FLOOR (MATCHING VIDEO_1.MP4)
+// STADIUM, CROWD & MANDALA FLOOR
 // =========================================================================
 function drawStage(ctx, w, h, groundY) {
   if (stageIdx === 0) {
-    // SHIBUYA NIGHT ARENA
     const sky = ctx.createLinearGradient(0, 0, 0, groundY);
     sky.addColorStop(0, '#130924');
     sky.addColorStop(1, '#3b1c54');
@@ -1995,7 +2207,6 @@ function drawStage(ctx, w, h, groundY) {
       ctx.fillStyle = '#1d1033';
     }
   } else if (stageIdx === 1) {
-    // KONOHA SUNSET VALLEY
     const sky = ctx.createLinearGradient(0, 0, 0, groundY);
     sky.addColorStop(0, '#3d150c');
     sky.addColorStop(1, '#b84a18');
@@ -2011,7 +2222,6 @@ function drawStage(ctx, w, h, groundY) {
     ctx.lineTo(w, groundY);
     ctx.fill();
   } else {
-    // TOURNAMENT COLOSSEUM (Warm Golden-Brown Arena like video_1.mp4)
     const sky = ctx.createLinearGradient(0, 0, 0, groundY);
     sky.addColorStop(0, '#3d2210');
     sky.addColorStop(1, '#8c5327');
@@ -2032,12 +2242,12 @@ function drawStage(ctx, w, h, groundY) {
     }
   }
 
-  // Cheering Crowd on Left & Right Sides (Matching video_1.mp4!)
+  // Cheering Crowd on Left & Right
   const crowdCols = ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#a55eea', '#ff6b81'];
   for (let side = 0; side < 2; side++) {
     for (let c = 0; c < 7; c++) {
       const cx = side === 0 ? 18 + c * 15 : w - 18 - c * 15;
-      const bounce = Math.sin(tick * 0.18 + c) * 3;
+      const bounce = Math.sin(tick * 0.14 + c) * 2.5;
       const cy = groundY - 26 + (c % 2) * 8 + bounce;
       ctx.fillStyle = crowdCols[(c + side * 2) % crowdCols.length];
       ctx.beginPath();
@@ -2050,7 +2260,7 @@ function drawStage(ctx, w, h, groundY) {
     }
   }
 
-  // Perspective Checkered Floor + Bright Mandala Ring (Matching video_1.mp4!)
+  // Arena Floor & Mandala Ring
   ctx.fillStyle = '#332419';
   ctx.fillRect(0, groundY - 18, w, h - groundY + 18);
 
@@ -2068,10 +2278,10 @@ function drawSpeechBubble(ctx, x, y, text) {
   ctx.save();
   ctx.font = '800 11px sans-serif';
   const tw = ctx.measureText(text).width;
-  const bw = Math.min(210, tw + 18);
+  const bw = Math.min(220, tw + 18);
   const bh = 24;
   const bx = Math.max(10, Math.min(ctx.canvas.width - bw - 10, x - bw / 2));
-  const by = y - 134;
+  const by = y - 138;
 
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#111111';
@@ -2104,15 +2314,16 @@ function gameLoop() {
       isCrouching1 = joyY > 0.52 && y1 === 0;
       isBlocking1 = joyX < -0.38 && y1 === 0 && !state1;
 
+      // Slow, steady walking speed ("charector gulo aste aste hatba, douraba na")
       if (!isCrouching1 && Math.abs(joyX) > 0.22) {
-        x1 = Math.max(45, Math.min(x2 - 65, x1 + joyX * 6.4));
+        x1 = Math.max(45, Math.min(x2 - 65, x1 + joyX * 2.5));
         if (!state1 && !isBlocking1) state1 = 'walk';
       } else if (state1 === 'walk') {
         state1 = '';
       }
 
       if (joyY < -0.55 && y1 === 0) {
-        vy1 = -14.5;
+        vy1 = -14.2;
       }
     } else {
       isBlocking1 = false;
@@ -2135,13 +2346,11 @@ function gameLoop() {
   ctx.clearRect(0, 0, w, h);
   drawStage(ctx, w, h, groundY);
 
-  // Darken backdrop during Super Cutscene
   if (superCutscene) {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Draw Fighters
   drawAnimeCharacter(
     ctx, FIGHTERS[p1Idx], x1, groundY + y1, 1,
     isBlocking1 ? 'block' : state1, tick, fullForm1, isCrouching1, knockdown1 > 0
@@ -2151,7 +2360,6 @@ function gameLoop() {
     isBlocking2 ? 'block' : state2, tick, fullForm2, isCrouching2, knockdown2 > 0
   );
 
-  // Speech Bubbles above Fighters
   if (speech1.timer > 0) {
     speech1.timer--;
     drawSpeechBubble(ctx, x1, groundY + y1, speech1.text);
@@ -2198,6 +2406,7 @@ function gameLoop() {
     ctx.restore();
 
     if (b.owner === 1 && Math.abs(b.x - x2) < 48) {
+      playHitSfx(true);
       hp2 = Math.max(0, hp2 - 30);
       knockdown2 = 34;
       shakeFrames = 14;
@@ -2206,6 +2415,7 @@ function gameLoop() {
       blasts.splice(i, 1);
       updateHUD();
     } else if (b.owner === 2 && Math.abs(b.x - x1) < 48) {
+      playHitSfx(true);
       hp1 = Math.max(0, hp1 - 30);
       knockdown1 = 34;
       shakeFrames = 14;
@@ -2218,7 +2428,6 @@ function gameLoop() {
     }
   }
 
-  // Hit Sparks
   for (let j = particles.length - 1; j >= 0; j--) {
     const pt = particles[j];
     pt.x += pt.vx;
@@ -2229,7 +2438,6 @@ function gameLoop() {
     if (pt.life <= 0) particles.splice(j, 1);
   }
 
-  // Floating Damage Popups
   for (let k = popups.length - 1; k >= 0; k--) {
     const pp = popups[k];
     pp.y -= 1.3;
@@ -2241,7 +2449,6 @@ function gameLoop() {
     if (pp.life <= 0) popups.splice(k, 1);
   }
 
-  // Center Combat Callout ("COUNTER!", "NON-STOP COMBO!", "SHAKTI READY!")
   if (centerBanner.timer > 0) {
     centerBanner.timer--;
     ctx.save();
@@ -2282,11 +2489,11 @@ function showHitCount(hits) {
   el._t = setTimeout(() => { el.style.display = 'none'; }, 1200);
 }
 
-// Player Actions (Specials + Combos + Cinematic Full Form Super)
 function doAction(type) {
+  initAudio();
   if (!roundActive || superCutscene || actionCooldown || knockdown1 > 0 || stun1 > 0) return;
   actionCooldown = true;
-  setTimeout(() => { actionCooldown = false; }, 150);
+  setTimeout(() => { actionCooldown = false; }, 160);
 
   const canvas = document.getElementById('game-canvas');
   const groundY = canvas.height - 56;
@@ -2303,16 +2510,16 @@ function doAction(type) {
   let actualMove = type;
   if (type === 'punch' && joyX > 0.45) {
     actualMove = 'sp_punch';
-    x1 = Math.min(x2 - 65, x1 + 48);
+    x1 = Math.min(x2 - 65, x1 + 26);
   } else if (type === 'kick' && joyX > 0.45) {
     actualMove = 'sp_kick';
-    x1 = Math.min(x2 - 65, x1 + 52);
+    x1 = Math.min(x2 - 65, x1 + 28);
   } else if (type === 'kick' && joyY > 0.45) {
     actualMove = 'sweep';
   }
 
   state1 = actualMove;
-  setTimeout(() => { state1 = ''; }, (actualMove === 'sp_punch' || actualMove === 'sp_kick' || actualMove === 'sweep') ? 240 : 185);
+  setTimeout(() => { state1 = ''; }, (actualMove === 'sp_punch' || actualMove === 'sp_kick' || actualMove === 'sweep') ? 240 : 190);
 
   const range = (actualMove === 'kick' || actualMove === 'sp_kick' || actualMove === 'sweep') ? 138 : actualMove === 'grab' ? 105 : 116;
 
@@ -2323,6 +2530,7 @@ function doAction(type) {
         addPopup(x2, groundY - 92, 'LOW BLOCK', '#00d2d3');
         return;
       }
+      playHitSfx(true);
       knockdown2 = 36;
       hp2 = Math.max(0, hp2 - 14);
       shakti1 = Math.min(100, shakti1 + 20);
@@ -2334,8 +2542,9 @@ function doAction(type) {
     }
 
     if (actualMove === 'grab') {
+      playHitSfx(true);
       hp2 = Math.max(0, hp2 - 15);
-      x2 = Math.min(canvas.width - 55, x2 + 52);
+      x2 = Math.min(canvas.width - 55, x2 + 44);
       stun2 = 16;
       shakti1 = Math.min(100, shakti1 + 22);
       shakeFrames = 7;
@@ -2358,7 +2567,7 @@ function doAction(type) {
     const now = Date.now();
     const baseKey = (type === 'punch' || type === 'kick') ? type : '';
     if (baseKey) {
-      if (now - p1LastAtkTime < 950) {
+      if (now - p1LastAtkTime < 1050) {
         p1Seq.push(baseKey);
         p1Hits++;
       } else {
@@ -2376,13 +2585,14 @@ function doAction(type) {
     else if (seqStr === 'punch,kick,kick') comboName = 'P,K,K ROUNDHOUSE!';
     else if (seqStr === 'kick,kick') comboName = 'K,K DOUBLE KICK!';
 
+    playHitSfx(!!comboName);
     let baseDmg = actualMove === 'sp_kick' ? 15 : actualMove === 'sp_punch' ? 13 : actualMove === 'kick' ? 10 : 8;
     if (comboName) {
       baseDmg += 7;
       knockdown2 = 30;
-      x2 = Math.min(canvas.width - 55, x2 + 44);
+      x2 = Math.min(canvas.width - 55, x2 + 40);
       showCenterCallout(comboName, '#ff9f43');
-      setSpeech(1, FIGHTERS[p1Idx].taunts[Math.floor(Math.random() * 3)], 80);
+      setSpeech(1, FIGHTERS[p1Idx].taunts[Math.floor(Math.random() * 3)], 85);
       p1Seq = [];
     }
 
@@ -2427,24 +2637,23 @@ function onRoundEnd(playerWonRound) {
   else p2Wins++;
   updateRoundDots();
 
-  const loserName = playerWonRound ? FIGHTERS[p2Idx].name : FIGHTERS[p1Idx].name;
   const winnerName = playerWonRound ? FIGHTERS[p1Idx].name : FIGHTERS[p2Idx].name;
 
-  // Say & Display "GHE KHATAM!" whenever someone loses (Matching video_1.mp4 00:33 & 01:04!)
-  speakText('Ghe Khatam! ' + winnerName + ' wins!', 0.9, 0.95);
+  // Speak "Ghe khatam!" slowly in Hindi male voice!
+  speakHindiMaleSlow('Ghe khatam! ' + winnerName + ' jeet gaya!');
 
   if (currentRound === 1) {
-    showBanner('GHE KHATAM!', winnerName + ' WINS ROUND 1 — GET READY FOR ROUND 2!', 2500, () => {
+    showBanner('GHE KHATAM!', winnerName + ' WINS ROUND 1 — GET READY FOR ROUND 2!', 2700, () => {
       currentRound = 2;
       setupRound();
     });
   } else if (currentRound === 2 && p1Wins === 1 && p2Wins === 1) {
-    showBanner('GHE KHATAM!', '1 - 1 TIE! STARTING FINAL ROUND!', 2500, () => {
+    showBanner('GHE KHATAM!', '1 - 1 TIE! STARTING FINAL ROUND!', 2700, () => {
       currentRound = 3;
       setupRound();
     });
   } else {
-    showBanner('GHE KHATAM!', winnerName + ' WINS THE MATCH!', 2900, () => {
+    showBanner('GHE KHATAM!', winnerName + ' WINS THE MATCH!', 3100, () => {
       stopMatchLoops();
       switchScreen('lobby');
     });
@@ -2462,6 +2671,7 @@ function stopMatchLoops() {
   isRunning = false;
   roundActive = false;
   superCutscene = false;
+  stopBgm();
   clearInterval(timerInterval);
   cancelAnimationFrame(animFrame);
 }
