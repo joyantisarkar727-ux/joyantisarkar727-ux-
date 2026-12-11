@@ -1,0 +1,9 @@
+{
+  "name": "Shadow Anime Duel",
+  "short_name": "Anime Duel",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#09060e",
+  "theme_color": "#09060e"
+}
