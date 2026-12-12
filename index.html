@@ -709,6 +709,35 @@
     z-index: 16;
   }
 
+
+  /* Bottom-Corner Live Ping Display (Visible only in 1v1 Friend Mode) */
+  #ping-badge {
+    position: absolute;
+    left: 142px;
+    bottom: 12px;
+    background: rgba(10, 8, 16, 0.85);
+    border: 1px solid rgba(46, 204, 113, 0.65);
+    border-radius: 12px;
+    padding: 3px 10px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #2ecc71;
+    z-index: 16;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  }
+  #ping-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2ecc71;
+    box-shadow: 0 0 6px #2ecc71;
+  }
+
   /* Virtual Joystick */
   #joystick-zone {
     position: absolute;
@@ -941,6 +970,8 @@
     <div id="joystick-zone">
       <div id="joystick-knob"></div>
     </div>
+
+    <div id="ping-badge"><span id="ping-dot"></span><span id="ping-text">PING: -- ms</span></div>
 
     <div class="arcade-btns">
       <button class="arc-btn" id="btn-grab" ontouchstart="event.preventDefault();doAction('grab')" onclick="doAction('grab')">GRAB</button>
@@ -1313,14 +1344,46 @@ let mqttWs = null;
 let mqttPingTimer = null;
 let guestHelloTimer = null;
 let netSyncTimer = null;
+let rttPingTimer = null;
 let localChan = null;
 const myClientId = 'sad_' + Math.random().toString(36).slice(2, 10);
 let remoteJoyX = 0, remoteJoyY = 0;
+
+// Smooth 60FPS Network Interpolation & Prediction State for Guest
+let netTargetX1 = 180, netTargetX2 = 540, netTargetY1 = 0, netTargetY2 = 0;
+let netVx1 = 0, netVx2 = 0, netVy1 = 0, netVy2 = 0;
+let lastSentJx = 0, lastSentJy = 0, lastInputSentAt = 0;
+let currentPingMs = 35;
+
+// Simultaneous Grab Cancel Window Timestamps
+let p1GrabPressTime = 0;
+let p2GrabPressTime = 0;
 
 const WSS_BROKERS = [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
 ];
+
+function updatePingUI(ms) {
+  currentPingMs = Math.max(1, Math.min(999, Math.round(ms)));
+  const badge = document.getElementById('ping-badge');
+  const dot = document.getElementById('ping-dot');
+  const txt = document.getElementById('ping-text');
+  if (!badge || !dot || !txt) return;
+  if (!isOnlineFriend || !isRunning) {
+    badge.style.display = 'none';
+    return;
+  }
+  badge.style.display = 'flex';
+  txt.innerText = 'PING: ' + currentPingMs + ' ms';
+  let col = '#2ecc71';
+  if (currentPingMs > 180) col = '#ff4757';
+  else if (currentPingMs > 95) col = '#ffa502';
+  badge.style.color = col;
+  badge.style.borderColor = col;
+  dot.style.background = col;
+  dot.style.boxShadow = '0 0 6px ' + col;
+}
 
 function setFriendStatus(msg, col) {
   const el = document.getElementById('friend-status');
@@ -1420,7 +1483,6 @@ function connectRoomRelay(roomCode, asHost, brokerIdx) {
         if (pktEnd > bytes.length) break;
 
         if (pktType === 0x20) {
-          // CONNACK received -> Subscribe to room topic!
           ws.send(buildMqttSubscribe(topic));
           if (asHost) {
             setFriendStatus('Room Ready! Waiting for friend to join...', '#2ecc71');
@@ -1432,7 +1494,6 @@ function connectRoomRelay(roomCode, asHost, brokerIdx) {
             guestHelloTimer = setInterval(sendHello, 1100);
           }
         } else if (pktType === 0x30) {
-          // PUBLISH received
           const tLen = (bytes[pktStart] << 8) | bytes[pktStart + 1];
           const qos = (hdr & 0x06) >> 1;
           const payStart = pktStart + 2 + tLen + (qos > 0 ? 2 : 0);
@@ -1440,7 +1501,7 @@ function connectRoomRelay(roomCode, asHost, brokerIdx) {
             try {
               const txt = new TextDecoder().decode(bytes.slice(payStart, pktEnd));
               const msg = JSON.parse(txt);
-              if (msg && msg.senderId !== myClientId) {
+              if (msg && msg.i !== myClientId) {
                 handleNetPacket(msg);
               }
             } catch (e) {}
@@ -1464,7 +1525,7 @@ function connectRoomRelay(roomCode, asHost, brokerIdx) {
 }
 
 function sendNetPacket(obj) {
-  obj.senderId = myClientId;
+  obj.i = myClientId;
   const jsonStr = JSON.stringify(obj);
   if (mqttWs && mqttWs.readyState === WebSocket.OPEN && activeRoomCode) {
     try {
@@ -1480,9 +1541,11 @@ function cleanupNetwork() {
   clearInterval(netSyncTimer);
   clearInterval(mqttPingTimer);
   clearInterval(guestHelloTimer);
+  clearInterval(rttPingTimer);
   netSyncTimer = null;
   mqttPingTimer = null;
   guestHelloTimer = null;
+  rttPingTimer = null;
   if (mqttWs) {
     try { mqttWs.close(); } catch (e) {}
     mqttWs = null;
@@ -1494,12 +1557,19 @@ function cleanupNetwork() {
   isOnlineFriend = false;
   isHost = true;
   activeRoomCode = '';
+  const badge = document.getElementById('ping-badge');
+  if (badge) badge.style.display = 'none';
 }
 
 function handleNetPacket(msg) {
   if (!msg || !msg.type) return;
 
-  if (msg.type === 'guest_hello' && isHost && !isRunning) {
+  if (msg.type === 'ping') {
+    sendNetPacket({ type: 'pong', ts: msg.ts });
+  } else if (msg.type === 'pong') {
+    const rtt = performance.now() - msg.ts;
+    updatePingUI(rtt);
+  } else if (msg.type === 'guest_hello' && isHost && !isRunning) {
     p2Idx = msg.fighterIdx;
     renderLobby();
     sendNetPacket({ type: 'start_match', p1Idx: p1Idx, p2Idx: p2Idx, stageIdx: stageIdx });
@@ -1517,49 +1587,55 @@ function handleNetPacket(msg) {
     isOnlineFriend = true;
     isHost = false;
     startMatchSeries();
-  } else if (msg.type === 'guest_input' && isHost) {
-    remoteJoyX = msg.jx || 0;
-    remoteJoyY = msg.jy || 0;
-    if (msg.act) {
-      executePlayer2Action(msg.act, remoteJoyX, remoteJoyY);
+  } else if (msg.type === 'gi' && isHost) {
+    remoteJoyX = msg.x || 0;
+    remoteJoyY = msg.y || 0;
+    if (msg.a) {
+      executePlayer2Action(msg.a, remoteJoyX, remoteJoyY);
     }
-  } else if (msg.type === 'state_sync' && !isHost) {
+  } else if (msg.type === 'ss' && !isHost) {
     const w = document.getElementById('game-canvas').width || window.innerWidth;
-    x1 = msg.rx1 * w;
-    x2 = msg.rx2 * w;
-    y1 = msg.y1;
-    y2 = msg.y2;
-    hp1 = msg.hp1;
-    hp2 = msg.hp2;
-    maxHp1 = msg.maxHp1 || 100;
-    maxHp2 = msg.maxHp2 || 100;
-    shakti1 = msg.shakti1;
-    shakti2 = msg.shakti2;
-    superUsed1 = msg.superUsed1;
-    superUsed2 = msg.superUsed2;
-    fullForm1 = msg.fullForm1;
-    fullForm2 = msg.fullForm2;
-    state1 = msg.state1;
-    state2 = msg.state2;
-    knockdown1 = msg.kd1;
-    knockdown2 = msg.kd2;
-    isBlocking1 = msg.blk1;
-    isBlocking2 = msg.blk2;
-    isCrouching1 = msg.cr1;
-    isCrouching2 = msg.cr2;
-    timer = msg.timer;
+    netTargetX1 = msg.x * w;
+    netTargetX2 = msg.X * w;
+    netTargetY1 = msg.y;
+    netTargetY2 = msg.Y;
+    netVx1 = msg.u || 0;
+    netVx2 = msg.U || 0;
+
+    // Snap immediately only if large desync (e.g. knockback throw or round start)
+    if (Math.abs(x1 - netTargetX1) > 75) x1 = netTargetX1;
+    if (Math.abs(x2 - netTargetX2) > 75) x2 = netTargetX2;
+
+    hp1 = msg.h;
+    hp2 = msg.H;
+    maxHp1 = msg.m || 100;
+    maxHp2 = msg.M || 100;
+    shakti1 = msg.s;
+    shakti2 = msg.S;
+    superUsed1 = !!msg.d;
+    superUsed2 = !!msg.D;
+    fullForm1 = !!msg.f;
+    fullForm2 = !!msg.F;
+    if (msg.a !== undefined) state1 = msg.a;
+    if (msg.A && !state2) state2 = msg.A;
+    knockdown1 = msg.k;
+    knockdown2 = msg.K;
+    isBlocking1 = !!msg.b;
+    isCrouching1 = !!msg.c;
+    timer = msg.t;
     document.getElementById('timer').innerText = timer;
     updateHUD();
   } else if (msg.type === 'trigger_super' && !isHost) {
     triggerAnimatedSuper(msg.owner);
   } else if (msg.type === 'trigger_grab' && !isHost) {
     startCharacterGrab(msg.owner);
+  } else if (msg.type === 'grab_cancel' && !isHost) {
+    cancelGrabClash();
   } else if (msg.type === 'round_end' && !isHost) {
     onRoundEnd(msg.p1Won);
   }
 }
 
-// Reset Friend Modal to clean initial view ("Create Room" OR "Enter Code")
 function openFriendModal() {
   initAudio();
   cleanupNetwork();
@@ -1572,7 +1648,6 @@ function openFriendModal() {
   toggleModal('friend-modal', true);
 }
 
-// Show JOIN button ONLY when user types a code (and hide Create Room while typing)
 function onCodeInput() {
   const val = document.getElementById('room-code').value.trim();
   const joinBtn = document.getElementById('btn-join-room');
@@ -1588,7 +1663,6 @@ function onCodeInput() {
   }
 }
 
-// Host creates room: hides ALL Join options completely!
 function createOnlineRoom() {
   initAudio();
   cleanupNetwork();
@@ -1598,7 +1672,6 @@ function createOnlineRoom() {
   activeRoomCode = code;
   isHost = true;
 
-  // Hide setup/join view completely so host has NO join option
   document.getElementById('friend-setup-view').style.display = 'none';
   document.getElementById('friend-host-view').style.display = 'block';
   document.getElementById('host-code-text').innerText = code;
@@ -1607,7 +1680,7 @@ function createOnlineRoom() {
   try {
     localChan = new BroadcastChannel('sad-room-' + code);
     localChan.onmessage = (ev) => {
-      if (ev.data && ev.data.senderId !== myClientId) handleNetPacket(ev.data);
+      if (ev.data && ev.data.i !== myClientId) handleNetPacket(ev.data);
     };
   } catch (e) {}
 
@@ -1637,7 +1710,7 @@ function joinOnlineRoom() {
   try {
     localChan = new BroadcastChannel('sad-room-' + code);
     localChan.onmessage = (ev) => {
-      if (ev.data && ev.data.senderId !== myClientId) handleNetPacket(ev.data);
+      if (ev.data && ev.data.i !== myClientId) handleNetPacket(ev.data);
     };
   } catch (e) {}
 
@@ -2563,28 +2636,57 @@ function setupRound() {
   startSynthFallbackBgm();
   gameLoop();
 
+  netTargetX1 = x1;
+  netTargetX2 = x2;
+  netTargetY1 = 0;
+  netTargetY2 = 0;
+  p1GrabPressTime = 0;
+  p2GrabPressTime = 0;
+
   if (isOnlineFriend) {
+    updatePingUI(currentPingMs);
+    rttPingTimer = setInterval(() => {
+      if (isRunning && isOnlineFriend) {
+        sendNetPacket({ type: 'ping', ts: performance.now() });
+      }
+    }, 1500);
+
     netSyncTimer = setInterval(() => {
       if (!isRunning) return;
       if (isHost) {
         const cw = document.getElementById('game-canvas').width || window.innerWidth;
         sendNetPacket({
-          type: 'state_sync',
-          rx1: x1 / cw, rx2: x2 / cw,
-          y1, y2, hp1, hp2, maxHp1, maxHp2,
-          shakti1, shakti2,
-          superUsed1, superUsed2,
-          fullForm1, fullForm2,
-          state1, state2,
-          kd1: knockdown1, kd2: knockdown2,
-          blk1: isBlocking1, blk2: isBlocking2,
-          cr1: isCrouching1, cr2: isCrouching2,
-          timer
+          type: 'ss',
+          x: +(x1 / cw).toFixed(4),
+          X: +(x2 / cw).toFixed(4),
+          y: Math.round(y1),
+          Y: Math.round(y2),
+          u: +vx1.toFixed(1),
+          U: +vx2.toFixed(1),
+          h: hp1, H: hp2, m: maxHp1, M: maxHp2,
+          s: shakti1, S: shakti2,
+          d: superUsed1 ? 1 : 0, D: superUsed2 ? 1 : 0,
+          f: fullForm1 ? 1 : 0, F: fullForm2 ? 1 : 0,
+          a: state1, A: state2,
+          k: knockdown1, K: knockdown2,
+          b: isBlocking1 ? 1 : 0,
+          c: isCrouching1 ? 1 : 0,
+          t: timer
         });
       } else {
-        sendNetPacket({ type: 'guest_input', jx: joyX, jy: joyY, act: null });
+        const qx = +joyX.toFixed(2);
+        const qy = +joyY.toFixed(2);
+        const now = performance.now();
+        if (Math.abs(qx - lastSentJx) >= 0.08 || Math.abs(qy - lastSentJy) >= 0.08 || (now - lastInputSentAt > 180 && (qx !== 0 || qy !== 0))) {
+          lastSentJx = qx;
+          lastSentJy = qy;
+          lastInputSentAt = now;
+          sendNetPacket({ type: 'gi', x: qx, y: qy });
+        }
       }
-    }, 33);
+    }, 50);
+  } else {
+    updatePingUI(0);
   }
 
   playClip(currentRound === 2 ? NARRATOR_CLIPS.r2 : NARRATOR_CLIPS.r1);
@@ -2618,8 +2720,59 @@ function setupRound() {
 // =========================================================================
 // 4. VIDEO-ACCURATE GRAB SYSTEM
 // =========================================================================
+function cancelGrabClash() {
+  const canvas = document.getElementById('game-canvas');
+  const groundY = canvas.height - 56;
+  const midX = (x1 + x2) * 0.5;
+
+  activeGrab = null;
+  state1 = '';
+  state2 = '';
+  state2Start = 0;
+  y1 = 0;
+  y2 = 0;
+  vy1 = 0;
+  vy2 = 0;
+  stun1 = 0;
+  stun2 = 0;
+  vx1 = -7.5;
+  vx2 = 7.5;
+  p1GrabPressTime = 0;
+  p2GrabPressTime = 0;
+
+  if (isOnlineFriend && isHost) {
+    sendNetPacket({ type: 'grab_cancel' });
+  }
+
+  playClip(hitAudio, 'heavy');
+  shakeFrames = 11;
+  shockwaves.push({ x: midX, y: groundY - 58, r: 14, color: '#ffffff', life: 20 });
+  spawnSparks(midX, groundY - 58, '#2ecc71');
+  addPopup(midX, groundY - 112, 'GRAB CANCELLED!', '#2ecc71');
+  showTopMessage('GRAB CLASH!', 'Dono ne ek saath Grab kiya — Cancel!', 1600, '#2ecc71');
+}
+
 function startCharacterGrab(ownerNum) {
-  if (activeGrab || activeSuper) return;
+  if (activeSuper) return;
+
+  // If the other player JUST started a grab (early clinch frames <= 18), both grabbed together -> CANCEL!
+  if (activeGrab) {
+    if (activeGrab.owner !== ownerNum && activeGrab.frame <= 18) {
+      cancelGrabClash();
+    }
+    return;
+  }
+
+  // If both players pressed GRAB within 280ms of each other -> CANCEL!
+  const now = performance.now();
+  if (ownerNum === 1) p1GrabPressTime = now;
+  else p2GrabPressTime = now;
+
+  if (p1GrabPressTime > 0 && p2GrabPressTime > 0 && Math.abs(p1GrabPressTime - p2GrabPressTime) <= 280) {
+    cancelGrabClash();
+    return;
+  }
+
   if (isOnlineFriend && isHost) {
     sendNetPacket({ type: 'trigger_grab', owner: ownerNum });
   }
@@ -3412,6 +3565,11 @@ function executePlayer2Action(type, p2JoyX, p2JoyY) {
   }
 
   if (type === 'grab') {
+    p2GrabPressTime = performance.now();
+    if (p1GrabPressTime > 0 && Math.abs(p1GrabPressTime - p2GrabPressTime) <= 280 && Math.abs(x2 - x1) <= 135) {
+      cancelGrabClash();
+      return;
+    }
     if (Math.abs(x2 - x1) <= 122 && knockdown1 === 0) {
       startCharacterGrab(2);
     } else {
@@ -3628,6 +3786,44 @@ function gameLoop() {
 
       updateHumanProRobot(w, groundY);
     }
+  } else {
+    // GUEST 60FPS SMOOTH CLIENT-SIDE PREDICTION + DEAD-RECKONING INTERPOLATION (ZERO LAG!)
+    if (!activeGrab && !activeSuper) {
+      // Smoothly interpolate Host (P1) using velocity prediction + lerp
+      netTargetX1 = Math.max(45, Math.min(w - 50, netTargetX1 + netVx1 * 0.5));
+      x1 += (netTargetX1 - x1) * 0.34;
+      y1 += (netTargetY1 - y1) * 0.38;
+
+      // Local immediate 60FPS control for Guest (P2)
+      if (knockdown2 === 0 && stun2 === 0 && roundActive) {
+        isCrouching2 = joyY > 0.52 && y2 === 0;
+        isBlocking2 = joyX > 0.38 && y2 === 0 && !state2;
+        if (!isCrouching2 && Math.abs(joyX) > 0.22) {
+          x2 = Math.max(x1 + 65, Math.min(w - 45, x2 + joyX * 2.5));
+          if (!state2 && !isBlocking2) state2 = 'walk';
+        } else if (state2 === 'walk') {
+          state2 = '';
+        }
+        if (joyY < -0.55 && y2 === 0) {
+          vy2 = -14.2;
+        }
+      } else {
+        isBlocking2 = false;
+        isCrouching2 = false;
+      }
+
+      // Local gravity for Guest jump
+      if (y2 < 0 || vy2 < 0) {
+        y2 += vy2;
+        if (y2 < 0) vy2 += 0.85;
+        else { y2 = 0; vy2 = 0; }
+      } else {
+        y2 += (netTargetY2 - y2) * 0.35;
+      }
+
+      // Gentle authoritative reconciliation for P2 horizontal position
+      x2 += (netTargetX2 - x2) * 0.22;
+    }
   }
 
   ctx.save();
@@ -3779,7 +3975,23 @@ function doAction(type) {
   if (isOnlineFriend && !isHost) {
     actionCooldown = true;
     setTimeout(() => { actionCooldown = false; }, 165);
-    sendNetPacket({ type: 'guest_input', jx: joyX, jy: joyY, act: type });
+    lastSentJx = +joyX.toFixed(2);
+    lastSentJy = +joyY.toFixed(2);
+    lastInputSentAt = performance.now();
+    sendNetPacket({ type: 'gi', x: lastSentJx, y: lastSentJy, a: type });
+
+    // Immediate local animation & SFX on Guest mobile for zero button delay!
+    if (type === 'punch' || type === 'kick') {
+      const groundY = document.getElementById('game-canvas').height - 56;
+      const move = (type === 'kick' && joyY > 0.45) ? 'sweep' : (joyX < -0.45 ? 'sp_' + type : type);
+      state2 = move;
+      setTimeout(() => { if (!activeSuper && !activeGrab) state2 = ''; }, 210);
+      trails.push({ x: x2 - 28, y: groundY - (move === 'sweep' ? 16 : 62), dir: -1, color: FIGHTERS[p2Idx].aura, life: 12 });
+      playClip(hitAudio, 'hit');
+    } else if (type === 'grab') {
+      state2 = 'grab_clinch';
+      setTimeout(() => { if (!activeSuper && !activeGrab) state2 = ''; }, 220);
+    }
     return;
   }
 
@@ -3804,6 +4016,11 @@ function doAction(type) {
   }
 
   if (type === 'grab') {
+    p1GrabPressTime = performance.now();
+    if (p2GrabPressTime > 0 && Math.abs(p1GrabPressTime - p2GrabPressTime) <= 280 && Math.abs(x2 - x1) <= 135) {
+      cancelGrabClash();
+      return;
+    }
     if (Math.abs(x2 - x1) <= 122 && knockdown2 === 0) {
       startCharacterGrab(1);
     } else {
