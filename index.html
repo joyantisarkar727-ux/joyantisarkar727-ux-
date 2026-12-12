@@ -1318,7 +1318,9 @@ let activeSuper = null;
 let superSafetyTimeout = null;
 let cameraZoom = 1.0, cameraFocusX = 0, cameraFocusY = 0;
 
-let slashes = [], particles = [], debris = [], shockwaves = [], trails = [], popups = [];
+let slashes = [], particles = [], debris = [], shockwaves = [], trails = [], popups = [], ghosts = [];
+let hitStopFrames = 0, screenFlashAlpha = 0, screenFlashColor = '#ffffff';
+let prevY1 = 0, prevY2 = 0, climaxAnnounced = false;
 let timerInterval = null, animFrame = null;
 let isRunning = false, roundActive = false, actionCooldown = false, shakeFrames = 0;
 let lobbyAnimFrame = null;
@@ -1871,12 +1873,12 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   ctx.scale(dir, 1);
 
   const heightRatio = Math.max(0.25, 1 + y / 220);
-  const shGrad = ctx.createRadialGradient(0, -y + 2, 2, 0, -y + 2, (isDown ? 48 : 30) * heightRatio);
-  shGrad.addColorStop(0, `rgba(0, 0, 0, ${0.65 * heightRatio})`);
+  const shGrad = ctx.createRadialGradient(0, -y + 2, 2, 0, -y + 2, (isDown ? 48 : 32) * heightRatio);
+  shGrad.addColorStop(0, `rgba(0, 0, 0, ${0.68 * heightRatio})`);
   shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = shGrad;
   ctx.beginPath();
-  ctx.ellipse(0, -y + 2, (isDown ? 48 : 30) * heightRatio, 7 * heightRatio, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -y + 2, (isDown ? 48 : 32) * heightRatio, 7.5 * heightRatio, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (isDown) {
@@ -1884,9 +1886,14 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     ctx.translate(10, 0);
   }
 
-  const breath = Math.sin(t * 0.11) * 1.8;
+  const showBossAura = (f.id === 'sukuna' && isBossBattle);
+  const awakened = isFull || state === 'super' || showBossAura;
+
+  const breath = Math.sin(t * 0.12) * 1.9;
   const walkPhase = t * 0.16;
-  let hipY = -54 + breath;
+  // Full Form Gojo & Goku hover slightly with anti-gravity power!
+  const hoverLift = (isFull && !isCrouch && !isDown && (f.id === 'gojo' || f.id === 'goku')) ? (-4.5 + Math.sin(t * 0.14) * 2.5) : 0;
+  let hipY = -54 + breath + hoverLift;
   let torsoLean = 0.06;
   let bThighA = 0.18, bShinA = 0.16;
   let fThighA = -0.22, fShinA = 0.22;
@@ -1910,7 +1917,7 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     bUpperArmA = -0.8; bForeArmA = -0.6;
     fUpperArmA = -0.5; fForeArmA = -0.7;
   } else if (state === 'walk') {
-    hipY = -54 - Math.abs(Math.sin(walkPhase)) * 2.2;
+    hipY = -54 - Math.abs(Math.sin(walkPhase)) * 2.4 + hoverLift;
     torsoLean = 0.08;
     bThighA = Math.sin(walkPhase) * 0.42;
     bShinA = Math.max(0.08, Math.sin(walkPhase - 0.8) * 0.52 + 0.26);
@@ -1976,49 +1983,148 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     headTilt = -0.24;
   }
 
-  // Boss Aura or Full Form Aura
-  const showBossAura = (f.id === 'sukuna' && isBossBattle);
-  if (isFull || state === 'super' || showBossAura) {
+  // =======================================================================
+  // ULTRA-PREMIUM FULL FORM BACK AURAS, HALOS, TAILS, CLOUDS & LIGHTNING
+  // =======================================================================
+  if (awakened) {
     ctx.save();
-    ctx.shadowBlur = 34;
+    ctx.shadowBlur = 38;
     ctx.shadowColor = f.aura;
-    const auraGrad = ctx.createRadialGradient(0, hipY - 26, 6, 0, hipY - 26, 78);
-    auraGrad.addColorStop(0, f.aura + (showBossAura && !isFull ? '55' : '88'));
-    auraGrad.addColorStop(0.55, f.aura + '33');
+
+    // Multi-layered inner + outer energy aura
+    const auraGrad = ctx.createRadialGradient(0, hipY - 26, 6, 0, hipY - 26, 86);
+    auraGrad.addColorStop(0, f.aura + '99');
+    auraGrad.addColorStop(0.5, f.aura + '44');
     auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = auraGrad;
     ctx.beginPath();
-    ctx.ellipse(0, hipY - 24, 42 + Math.sin(t * 0.24) * 4, 82, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, hipY - 24, 46 + Math.sin(t * 0.26) * 5, 88, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Ground Energy Ring Wave under Full Form character
+    ctx.strokeStyle = f.aura;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 34 + (t % 20) * 1.4, 7 + (t % 20) * 0.3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+
     if (f.id === 'gojo') {
-      const ox = Math.cos(t * 0.14) * 38;
-      const oy = Math.sin(t * 0.14) * 15;
-      ctx.fillStyle = '#00f2fe';
-      ctx.beginPath(); ctx.arc(ox, hipY - 36 + oy, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ff4757';
-      ctx.beginPath(); ctx.arc(-ox, hipY - 36 - oy, 6.5, 0, Math.PI * 2); ctx.fill();
-    } else if (f.id === 'naruto') {
-      ctx.strokeStyle = '#ff9f43';
-      ctx.lineWidth = 5;
-      for (let tl = -2; tl <= 2; tl++) {
+      // Infinity Spatial Distortion Ring + Orbiting Lapse Blue & Reversal Red Spheres + Purple Sparks!
+      ctx.strokeStyle = 'rgba(0, 242, 254, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, hipY - 28, 46 + Math.sin(t * 0.15) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const ox = Math.cos(t * 0.15) * 42;
+      const oy = Math.sin(t * 0.15) * 18;
+      // Lapse Blue
+      ctx.shadowColor = '#00f2fe'; ctx.fillStyle = '#00f2fe';
+      ctx.beginPath(); ctx.arc(ox, hipY - 36 + oy, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ox, hipY - 36 + oy, 3, 0, Math.PI * 2); ctx.fill();
+      // Reversal Red
+      ctx.shadowColor = '#ff3f34'; ctx.fillStyle = '#ff3f34';
+      ctx.beginPath(); ctx.arc(-ox, hipY - 36 - oy, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-ox, hipY - 36 - oy, 3, 0, Math.PI * 2); ctx.fill();
+      // Crackling Hollow Purple Arc between them
+      if (t % 3 === 0) {
+        ctx.strokeStyle = '#e056fd';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(-8, hipY);
-        ctx.quadraticCurveTo(-40, hipY - 26 + tl * 15 + Math.sin(t * 0.2 + tl) * 7, -56, hipY - 56 + tl * 17);
+        ctx.moveTo(ox, hipY - 36 + oy);
+        ctx.lineTo((Math.random() - 0.5) * 16, hipY - 36 + (Math.random() - 0.5) * 16);
+        ctx.lineTo(-ox, hipY - 36 - oy);
         ctx.stroke();
       }
+    } else if (f.id === 'sukuna') {
+      // King of Curses Dark Crimson Aura + Orbiting Dismantle Slash Marks
+      ctx.strokeStyle = '#ff3f34';
+      ctx.lineWidth = 2.4;
+      for (let sl = 0; sl < 4; sl++) {
+        const a = t * 0.1 + sl * 1.57;
+        const sx = Math.cos(a) * 40;
+        const sy = hipY - 28 + Math.sin(a) * 28;
+        ctx.beginPath();
+        ctx.moveTo(sx - 8, sy - 8);
+        ctx.lineTo(sx + 8, sy + 8);
+        ctx.stroke();
+      }
+    } else if (f.id === 'naruto') {
+      // Baryon Mode: 9 Swirling Flame-Tipped Kurama Chakra Tails!
+      for (let tl = -4; tl <= 4; tl++) {
+        const wave = Math.sin(t * 0.22 + tl * 0.9) * 9;
+        const endX = -58 - Math.abs(tl) * 3;
+        const endY = hipY - 48 + tl * 13 + wave;
+        ctx.strokeStyle = tl % 2 === 0 ? '#ff9f43' : '#ff4757';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, hipY - 4);
+        ctx.quadraticCurveTo(-36, hipY - 22 + tl * 10 - wave * 0.5, endX, endY);
+        ctx.stroke();
+        // Glowing golden tip
+        ctx.fillStyle = '#fff200';
+        ctx.beginPath(); ctx.arc(endX, endY, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
     } else if (f.id === 'luffy') {
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 7.5;
-      ctx.beginPath();
-      ctx.arc(0, hipY - 40, 29, Math.PI * 0.85, Math.PI * 2.15);
-      ctx.stroke();
+      // Gear 5 Sun God Nika: Puffy White Steam Cloud Hagoromo Scarf + Haki Lightning!
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#dfe6e9';
+      ctx.lineWidth = 1.5;
+      for (let c = 0; c < 9; c++) {
+        const ca = Math.PI * 0.78 + (c / 8) * Math.PI * 1.44;
+        const cx = Math.cos(ca) * 31;
+        const cy = hipY - 34 + Math.sin(ca) * 24 + Math.sin(t * 0.2 + c) * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Conqueror's Haki black-red lightning
+      if (t % 2 === 0) {
+        ctx.strokeStyle = '#ff4757';
+        ctx.lineWidth = 2;
+        const lx = (Math.random() - 0.5) * 56;
+        ctx.beginPath();
+        ctx.moveTo(lx, hipY + 10);
+        ctx.lineTo(lx + (Math.random() - 0.5) * 18, hipY - 25);
+        ctx.lineTo(lx + (Math.random() - 0.5) * 18, hipY - 62);
+        ctx.stroke();
+      }
     } else if (f.id === 'tanjiro') {
+      // Hinokami Kagura: Blazing Solar Halo Ring with 12 Rotating Flame Crests!
+      const haloX = -4, haloY = hipY - 30;
       ctx.strokeStyle = '#ff4757';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.arc(-4, hipY - 28, 40, 0, Math.PI * 2);
+      ctx.arc(haloX, haloY, 39, 0, Math.PI * 2);
       ctx.stroke();
+
+      for (let fl = 0; fl < 12; fl++) {
+        const fa = t * 0.08 + (fl / 12) * Math.PI * 2;
+        const fx = haloX + Math.cos(fa) * 41;
+        const fy = haloY + Math.sin(fa) * 41;
+        ctx.fillStyle = fl % 2 === 0 ? '#ffa502' : '#ff3f34';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (f.id === 'goku') {
+      // Mastered Ultra Instinct / SSB Kaioken: Silver-Cyan Galaxy Aura + Bio-Lightning!
+      ctx.strokeStyle = '#00f2fe';
+      ctx.lineWidth = 2.2;
+      for (let lt = 0; lt < 3; lt++) {
+        const lx = (Math.random() - 0.5) * 54;
+        ctx.beginPath();
+        ctx.moveTo(lx, hipY + 25);
+        ctx.lineTo(lx + (Math.random() - 0.5) * 16, hipY - 15);
+        ctx.lineTo(lx + (Math.random() - 0.5) * 16, hipY - 58);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -2030,37 +2136,41 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   let hair1 = '#222', hair2 = '#000', hairHi = '#777';
 
   if (f.id === 'gojo') {
-    pantBase = '#1a1f2b'; pantHi = '#3a435c'; pantSh = '#0a0c12'; pantFold = 'rgba(180,200,255,0.18)';
-    topBase = '#1d2330'; topHi = '#45516e'; topSh = '#0b0e14'; topFold = 'rgba(180,200,255,0.22)';
+    pantBase = '#1a1f2b'; pantHi = isFull ? '#54a0ff' : '#3a435c'; pantSh = '#0a0c12'; pantFold = 'rgba(180,200,255,0.24)';
+    topBase = '#1d2330'; topHi = isFull ? '#54a0ff' : '#45516e'; topSh = '#0b0e14'; topFold = 'rgba(180,200,255,0.28)';
     beltCol = '#d4af37';
-    hair1 = '#f5f8ff'; hair2 = '#b8c6db'; hairHi = '#ffffff';
+    hair1 = '#ffffff'; hair2 = isFull ? '#74b9ff' : '#b8c6db'; hairHi = '#ffffff';
   } else if (f.id === 'sukuna') {
-    pantBase = '#e8ecf2'; pantHi = '#ffffff'; pantSh = '#b2bec3';
-    topBase = (isFull || showBossAura) ? '#380b0b' : '#f1f2f6';
-    topHi = (isFull || showBossAura) ? '#6e1919' : '#ffffff';
+    pantBase = (isFull || showBossAura) ? '#2c0707' : '#e8ecf2';
+    pantHi = (isFull || showBossAura) ? '#6e1919' : '#ffffff';
+    pantSh = (isFull || showBossAura) ? '#110202' : '#b2bec3';
+    topBase = (isFull || showBossAura) ? '#4a0d0d' : '#f1f2f6';
+    topHi = (isFull || showBossAura) ? '#962222' : '#ffffff';
     topSh = (isFull || showBossAura) ? '#140303' : '#b2bec3';
-    beltCol = '#111111';
+    beltCol = (isFull || showBossAura) ? '#d4af37' : '#111111';
     hair1 = '#ff7979'; hair2 = '#b33939'; hairHi = '#fab1a0';
   } else if (f.id === 'tanjiro') {
     pantBase = '#3b1e22'; pantHi = '#5c3137'; pantSh = '#1f0f11';
-    topBase = '#10ac84'; topHi = '#55efc4'; topSh = '#064735';
+    topBase = isFull ? '#e84118' : '#10ac84';
+    topHi = isFull ? '#ffa502' : '#55efc4';
+    topSh = isFull ? '#781806' : '#064735';
     beltCol = '#ffffff';
-    hair1 = '#782455'; hair2 = '#2c0723'; hairHi = '#c44569';
+    hair1 = isFull ? '#b33939' : '#782455'; hair2 = '#2c0723'; hairHi = isFull ? '#ff7979' : '#c44569';
   } else if (f.id === 'naruto') {
-    pantBase = isFull ? '#f39c12' : '#ff793f'; pantHi = isFull ? '#ffeaa7' : '#ffbe76'; pantSh = isFull ? '#b35c00' : '#b33915';
-    topBase = isFull ? '#f39c12' : '#ff793f'; topHi = isFull ? '#fff200' : '#ffbe76'; topSh = isFull ? '#cc6600' : '#1e272e';
+    pantBase = isFull ? '#ff9f43' : '#ff793f'; pantHi = isFull ? '#fff200' : '#ffbe76'; pantSh = isFull ? '#b33915' : '#b33915';
+    topBase = isFull ? '#ff9f43' : '#ff793f'; topHi = isFull ? '#fff200' : '#ffbe76'; topSh = isFull ? '#1e272e' : '#1e272e';
     beltCol = '#1e272e';
-    hair1 = isFull ? '#fff200' : '#f1c40f'; hair2 = '#d35400'; hairHi = '#ffffff';
+    hair1 = isFull ? '#fff200' : '#f1c40f'; hair2 = '#e67e22'; hairHi = '#ffffff';
   } else if (f.id === 'goku') {
-    pantBase = '#ff6b22'; pantHi = '#ff9f43'; pantSh = '#a83800';
-    topBase = '#1b2a4a'; topHi = '#2c4475'; topSh = '#0d1526';
+    pantBase = '#ff6b22'; pantHi = isFull ? '#ffeaa7' : '#ff9f43'; pantSh = '#a83800';
+    topBase = '#1b2a4a'; topHi = isFull ? '#74b9ff' : '#2c4475'; topSh = '#0d1526';
     beltCol = '#0984e3';
-    hair1 = isFull ? '#00f2fe' : '#fff200'; hair2 = isFull ? '#0984e3' : '#f39c12'; hairHi = '#ffffff';
+    hair1 = isFull ? '#ffffff' : '#fff200'; hair2 = isFull ? '#74b9ff' : '#f39c12'; hairHi = '#ffffff';
   } else if (f.id === 'luffy') {
-    pantBase = isFull ? '#f5f6fa' : '#2980b9'; pantHi = isFull ? '#ffffff' : '#54a0ff'; pantSh = isFull ? '#b2bec3' : '#154360';
-    topBase = isFull ? '#f5f6fa' : '#e74c3c'; topHi = isFull ? '#ffffff' : '#ff7675'; topSh = isFull ? '#b2bec3' : '#78281f';
+    pantBase = isFull ? '#ffffff' : '#2980b9'; pantHi = isFull ? '#ffffff' : '#54a0ff'; pantSh = isFull ? '#cfd9df' : '#154360';
+    topBase = isFull ? '#ffffff' : '#e74c3c'; topHi = isFull ? '#ffffff' : '#ff7675'; topSh = isFull ? '#cfd9df' : '#78281f';
     beltCol = isFull ? '#a29bfe' : '#f1c40f';
-    hair1 = isFull ? '#ffffff' : '#1e272e'; hair2 = isFull ? '#dfe6e9' : '#050608'; hairHi = isFull ? '#ffffff' : '#576574';
+    hair1 = isFull ? '#ffffff' : '#1e272e'; hair2 = isFull ? '#dfe6e9' : '#050608'; hairHi = '#ffffff';
   }
 
   // 1. Back Leg
@@ -2102,9 +2212,13 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   draw3DLimb(ctx, bElX, bElY, bHandX, bHandY, 6.4, 5.4, armBase, armHi, armSh, topFold);
   draw3DHand(ctx, bHandX, bHandY, skin1, skin2, backHandPose);
 
+  // Sukuna Full Form: Articulated Second Pair of Cursed Muscular Arms!
   if (f.id === 'sukuna' && (isFull || showBossAura)) {
-    draw3DLimb(ctx, -6, -26, -20, -15, 6.8, 5.2, skin1, '#fff2e2', skin2);
-    draw3DLimb(ctx, 8, -26, 24, -17, 6.8, 5.2, skin1, '#fff2e2', skin2);
+    const lowSwing = Math.sin(t * 0.18) * 3;
+    draw3DLimb(ctx, -6, -24, -22, -13 + lowSwing, 7.2, 5.5, skin1, '#fff2e2', skin2);
+    draw3DHand(ctx, -22, -13 + lowSwing, skin1, skin2, 'open');
+    draw3DLimb(ctx, 8, -24, 25, -15 - lowSwing, 7.2, 5.5, skin1, '#fff2e2', skin2);
+    draw3DHand(ctx, 25, -15 - lowSwing, skin1, skin2, 'fist');
   }
 
   const torsoGrad = ctx.createLinearGradient(-13, -38, 13, 4);
@@ -2125,8 +2239,8 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
 
   if (f.id === 'gojo') {
     ctx.fillStyle = '#141824';
-    ctx.strokeStyle = '#3a435c';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = isFull ? '#00f2fe' : '#3a435c';
+    ctx.lineWidth = 1.2;
     ctx.roundRect(-9.5, -45, 19, 9, 2);
     ctx.fill();
     ctx.stroke();
@@ -2138,9 +2252,24 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     ctx.moveTo(-11, -38); ctx.lineTo(11, -38); ctx.lineTo(4, -22); ctx.lineTo(-5, -22);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = (isFull || showBossAura) ? '#d4af37' : '#111111';
+    ctx.lineWidth = 2.8;
     ctx.beginPath(); ctx.moveTo(-3, -24); ctx.lineTo(6, -4); ctx.stroke();
+
+    // True Heian Form Demonic Stomach Mouth with Fangs!
+    if (isFull || showBossAura) {
+      ctx.fillStyle = '#3d0505';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(2, -13, 7, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-2, -15, 2, 2);
+      ctx.fillRect(2, -15, 2, 2);
+      ctx.fillRect(0, -12, 2, 2);
+    }
   } else if (f.id === 'tanjiro') {
     ctx.fillStyle = '#2d1619';
     ctx.fillRect(-4, -38, 9, 36);
@@ -2154,9 +2283,18 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   } else if (f.id === 'naruto') {
     ctx.fillStyle = '#1e272e';
     ctx.fillRect(-12, -38, 24, 12);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = isFull ? '#fff200' : '#ffffff';
+    ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(4, -38); ctx.lineTo(4, 4); ctx.stroke();
+    // Baryon Mode Six Paths Black Magatama Collar Markings!
+    if (isFull) {
+      ctx.fillStyle = '#111111';
+      for (let mg = -7; mg <= 7; mg += 7) {
+        ctx.beginPath();
+        ctx.arc(mg, -31, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   } else if (f.id === 'luffy') {
     ctx.fillStyle = skin1;
     ctx.fillRect(-3, -37, 10, 34);
@@ -2166,7 +2304,7 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     ctx.moveTo(0, -29); ctx.lineTo(5, -21);
     ctx.moveTo(5, -29); ctx.lineTo(0, -21);
     ctx.stroke();
-    ctx.fillStyle = '#f1c40f';
+    ctx.fillStyle = isFull ? '#ffffff' : '#f1c40f';
     ctx.beginPath(); ctx.arc(-5, -28, 1.6, 0, Math.PI * 2); ctx.arc(-5, -18, 1.6, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -2208,13 +2346,14 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
       ctx.roundRect(-11.5, -17.5, 24, 8.5, 2);
       ctx.fill();
     } else {
+      // Awakened Six Eyes with Luminous Cyan Lens Flare!
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(2.5, -13.5, 8, 4.5);
+      ctx.fillRect(2.5, -13.5, 8.5, 4.8);
       ctx.fillStyle = '#00f2fe';
-      ctx.shadowBlur = 14; ctx.shadowColor = '#00f2fe';
-      ctx.fillRect(5.5, -13.5, 4.5, 4.5);
+      ctx.shadowBlur = 16; ctx.shadowColor = '#00f2fe';
+      ctx.fillRect(5.5, -13.5, 4.8, 4.8);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(7, -12.5, 1.8, 1.8);
+      ctx.fillRect(7, -12.5, 2, 2);
       ctx.shadowBlur = 0;
     }
   } else if (f.id === 'sukuna') {
@@ -2223,19 +2362,23 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     ctx.fillStyle = '#ff3f34';
     ctx.fillRect(6.5, -13.5, 3.5, 4);
     ctx.fillStyle = '#111111';
-    ctx.fillRect(-4, -18, 7, 2);
+    ctx.fillRect(-4, -18, 7, 2.2);
     ctx.fillRect(2, -6, 6, 1.8);
     if (isFull || showBossAura) {
+      // Second pair of glowing crimson eyes on cheeks!
       ctx.fillStyle = '#ff3f34';
-      ctx.fillRect(5, -8, 4.5, 2.5);
+      ctx.shadowBlur = 8; ctx.shadowColor = '#ff3f34';
+      ctx.fillRect(5, -8.5, 4.8, 2.8);
+      ctx.shadowBlur = 0;
     }
   } else if (f.id === 'tanjiro') {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(3.5, -13.5, 7, 4);
-    ctx.fillStyle = '#c0392b';
+    ctx.fillStyle = isFull ? '#ff4757' : '#c0392b';
     ctx.fillRect(6.5, -13.5, 3.5, 4);
+    // Awakened Crimson Flame Demon Slayer Mark in Full Form!
     ctx.fillStyle = isFull ? '#ff3f34' : '#833471';
-    ctx.fillRect(-4, -19, 7, 4.5);
+    ctx.fillRect(-5, -20, isFull ? 9 : 7, isFull ? 6 : 4.5);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(-6, -5, 3.5, 6.5);
     ctx.fillStyle = '#ff4757';
@@ -2243,28 +2386,34 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   } else if (f.id === 'naruto') {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(3.5, -13.5, 7, 4);
-    ctx.fillStyle = isFull ? '#ff3f34' : '#0984e3';
+    ctx.fillStyle = isFull ? '#ff4757' : '#0984e3';
     ctx.fillRect(6.5, -13.5, 3.5, 4);
-    ctx.strokeStyle = '#636e72';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = isFull ? '#d35400' : '#636e72';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(2, -7); ctx.lineTo(8, -7);
     ctx.moveTo(2, -4.5); ctx.lineTo(8, -4.5);
     ctx.stroke();
     ctx.fillStyle = '#1e272e';
     ctx.fillRect(-11.5, -19, 24, 4.2);
-    ctx.fillStyle = '#bdc3c7';
+    ctx.fillStyle = isFull ? '#f1c40f' : '#bdc3c7';
     ctx.fillRect(1, -19, 8.5, 4.2);
   } else if (f.id === 'goku') {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(3.5, -13.5, 7, 4);
-    ctx.fillStyle = '#00f2fe';
+    ctx.fillStyle = isFull ? '#dfe6e9' : '#00f2fe';
     ctx.fillRect(6.5, -13.5, 3.5, 4);
   } else if (f.id === 'luffy') {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(3.5, -13.5, 7, 4);
     ctx.fillStyle = isFull ? '#ff4757' : '#111111';
     ctx.fillRect(6.5, -13.5, 3.5, 4);
+    // White Gear 5 Eyebrow
+    if (isFull) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(3, -15); ctx.lineTo(10, -15); ctx.stroke();
+    }
     ctx.strokeStyle = '#b33939';
     ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(8, -6); ctx.stroke();
@@ -2297,6 +2446,12 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     ctx.moveTo(-13, -14); ctx.lineTo(-22, -28); ctx.lineTo(-10, -26);
     ctx.lineTo(-12, -40); ctx.lineTo(-1, -30); ctx.lineTo(10, -35);
     ctx.lineTo(12, -15);
+  } else if (f.id === 'luffy' && isFull) {
+    // Gear 5 Wavy Flame-Like White Hair Locks!
+    ctx.moveTo(-13, -13); ctx.lineTo(-24, -24); ctx.lineTo(-15, -26);
+    ctx.lineTo(-19, -37); ctx.lineTo(-8, -32); ctx.lineTo(-1, -42);
+    ctx.lineTo(7, -32); ctx.lineTo(17, -36); ctx.lineTo(14, -23);
+    ctx.lineTo(21, -20); ctx.lineTo(11, -13);
   } else {
     ctx.moveTo(-13, -13); ctx.lineTo(-21, -28); ctx.lineTo(-8, -23);
     ctx.lineTo(-1, -39); ctx.lineTo(7, -24); ctx.lineTo(17, -28);
@@ -2319,6 +2474,17 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
 
   draw3DHand(ctx, fHandX, fHandY, skin1, skin2, frontHandPose);
 
+  // Naruto Full Form: Spinning Mini Rasengan Sphere in Palm!
+  if (f.id === 'naruto' && isFull && state !== 'punch' && state !== 'sp_punch') {
+    ctx.save();
+    ctx.shadowBlur = 14; ctx.shadowColor = '#00f2fe';
+    ctx.fillStyle = 'rgba(0, 242, 254, 0.75)';
+    ctx.beginPath(); ctx.arc(fHandX + 5, fHandY - 4, 7.5 + Math.sin(t * 0.4) * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(fHandX + 5, fHandY - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   if (f.id === 'sukuna') {
     ctx.fillStyle = '#111111';
     ctx.beginPath(); ctx.arc(fHandX - 3, fHandY, 3.5, 0, Math.PI * 2); ctx.fill();
@@ -2327,21 +2493,38 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   if (state === 'punch' || state === 'sp_punch') {
     ctx.strokeStyle = f.aura;
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(fHandX + 4, fHandY, state === 'sp_punch' ? 13 : 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(fHandX + 4, fHandY, (state === 'sp_punch' || isFull) ? 14 : 8, 0, Math.PI * 2); ctx.stroke();
   } else if (state === 'grab_clinch') {
     ctx.strokeStyle = '#2ecc71';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(fHandX + 4, fHandY, 15, 0, Math.PI * 2); ctx.stroke();
   }
 
+  // Tanjiro Nichirin Katana (Full Form: Blazing Crimson Blade + Coiling Solar Flames!)
   if (f.id === 'tanjiro') {
     ctx.save();
     ctx.translate(fHandX, fHandY);
     const swordAng = (state === 'punch' || state === 'sp_punch' || state === 'super') ? -0.35 : -1.05;
     ctx.rotate(swordAng);
-    ctx.strokeStyle = (isFull || state === 'super') ? '#ff4757' : '#2d3436';
-    ctx.lineWidth = 3.6;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(44, 0); ctx.stroke();
+    ctx.strokeStyle = (isFull || state === 'super') ? '#ff3f34' : '#2d3436';
+    if (isFull) {
+      ctx.shadowBlur = 14; ctx.shadowColor = '#ff4757';
+    }
+    ctx.lineWidth = isFull ? 4.2 : 3.6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(46, 0); ctx.stroke();
+    if (isFull) {
+      // Coiling Solar Fire Ribbon along the Crimson Blade!
+      ctx.strokeStyle = '#ffa502';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let bx = 6; bx <= 46; bx += 4) {
+        const by = Math.sin(bx * 0.35 - t * 0.35) * 4.5;
+        if (bx === 6) ctx.moveTo(bx, by);
+        else ctx.lineTo(bx, by);
+      }
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
     ctx.strokeStyle = '#f1c40f';
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(4, -4); ctx.lineTo(4, 4); ctx.stroke();
@@ -2612,6 +2795,12 @@ function setupRound() {
   shockwaves = [];
   trails = [];
   popups = [];
+  ghosts = [];
+  hitStopFrames = 0;
+  screenFlashAlpha = 0;
+  prevY1 = 0;
+  prevY2 = 0;
+  climaxAnnounced = false;
   roundActive = false;
   aiActionQueue = [];
   aiBrainTimer = 4;
@@ -2980,6 +3169,10 @@ function triggerAnimatedSuper(ownerNum) {
   cutin.style.display = 'flex';
 
   playClip(superAudio, 'heavy');
+  screenFlashAlpha = 0.55;
+  screenFlashColor = attacker.aura;
+  shockwaves.push({ x: isP1 ? x1 : x2, y: (document.getElementById('game-canvas').height - 56) - 55, r: 16, color: attacker.aura, life: 26 });
+  spawnSparks(isP1 ? x1 : x2, (document.getElementById('game-canvas').height - 56) - 55, attacker.aura);
 
   const supObj = {
     owner: ownerNum,
@@ -3743,7 +3936,9 @@ function gameLoop() {
   const groundY = h - 56;
   tick++;
 
-  if (!isOnlineFriend || isHost) {
+  if (hitStopFrames > 0) {
+    hitStopFrames--;
+  } else if (!isOnlineFriend || isHost) {
     if (!activeGrab && !activeSuper) {
       x1 = Math.max(45, Math.min(w - 50, x1 + vx1));
       x2 = Math.max(50, Math.min(w - 45, x2 + vx2));
@@ -3754,11 +3949,19 @@ function gameLoop() {
 
       y1 += vy1;
       if (y1 < 0) vy1 += 0.85;
-      else { y1 = 0; vy1 = 0; }
+      else {
+        if (prevY1 < -8) spawnLandingDust(x1, groundY);
+        y1 = 0; vy1 = 0;
+      }
 
       y2 += vy2;
       if (y2 < 0) vy2 += 0.85;
-      else { y2 = 0; vy2 = 0; }
+      else {
+        if (prevY2 < -8) spawnLandingDust(x2, groundY);
+        y2 = 0; vy2 = 0;
+      }
+      prevY1 = y1;
+      prevY2 = y2;
     }
 
     if (!activeSuper && !activeGrab) {
@@ -3840,6 +4043,45 @@ function gameLoop() {
 
   ctx.clearRect(0, 0, w, h);
   drawStage(ctx, w, h, groundY);
+
+  // Spawn Full-Form ambient aura embers & Afterimage Ghosts during high-speed moves
+  if (fullForm1 && tick % 3 === 0) {
+    particles.push({
+      x: x1 + (Math.random() - 0.5) * 44,
+      y: groundY + y1 - 15 - Math.random() * 80,
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: -1.4 - Math.random() * 1.8,
+      color: FIGHTERS[p1Idx].aura,
+      life: 24
+    });
+  }
+  if (fullForm2 && tick % 3 === 0) {
+    particles.push({
+      x: x2 + (Math.random() - 0.5) * 44,
+      y: groundY + y2 - 15 - Math.random() * 80,
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: -1.4 - Math.random() * 1.8,
+      color: FIGHTERS[p2Idx].aura,
+      life: 24
+    });
+  }
+  if ((state1 === 'sp_punch' || state1 === 'sp_kick' || (fullForm1 && state1 === 'walk')) && tick % 2 === 0) {
+    ghosts.push({ f: FIGHTERS[p1Idx], x: x1, y: groundY + y1, dir: 1, state: state1, t: tick, isFull: fullForm1, life: 8 });
+  }
+  if ((state2 === 'sp_punch' || state2 === 'sp_kick' || (fullForm2 && state2 === 'walk')) && tick % 2 === 0) {
+    ghosts.push({ f: FIGHTERS[p2Idx], x: x2, y: groundY + y2, dir: -1, state: state2, t: tick, isFull: fullForm2, life: 8 });
+  }
+
+  // Render translucent Afterimage Ghosts
+  for (let gh = ghosts.length - 1; gh >= 0; gh--) {
+    const gObj = ghosts[gh];
+    gObj.life--;
+    ctx.save();
+    ctx.globalAlpha = (gObj.life / 8) * 0.34;
+    drawAnimeCharacter(ctx, gObj.f, gObj.x, gObj.y, gObj.dir, gObj.state, gObj.t, gObj.isFull, false, false, false, 0);
+    ctx.restore();
+    if (gObj.life <= 0) ghosts.splice(gh, 1);
+  }
 
   drawAnimeCharacter(
     ctx, FIGHTERS[p1Idx], x1, groundY + y1, 1,
@@ -3940,8 +4182,44 @@ function gameLoop() {
     if (pp.life <= 0) popups.splice(k, 1);
   }
 
+  // Screen Impact Flash overlay
+  if (screenFlashAlpha > 0.01) {
+    ctx.fillStyle = screenFlashColor;
+    ctx.globalAlpha = screenFlashAlpha;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1.0;
+    screenFlashAlpha *= 0.78;
+  }
+
+  // Final Climax Low-HP Pulsing Tension Vignette!
+  if (roundActive && !activeSuper && (hp1 <= 30 || (hp2 / maxHp2) <= 0.30)) {
+    if (!climaxAnnounced) {
+      climaxAnnounced = true;
+      showTopMessage('FINAL CLIMAX!', 'Critical HP — Ek hamla sab kuch badal sakta hai!', 2200, '#ff4757');
+    }
+    const pulse = 0.14 + Math.sin(tick * 0.22) * 0.08;
+    const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.28, w * 0.5, h * 0.5, w * 0.65);
+    vig.addColorStop(0, 'rgba(255, 0, 0, 0)');
+    vig.addColorStop(1, `rgba(255, 30, 50, ${pulse})`);
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
+
   ctx.restore();
   animFrame = requestAnimationFrame(gameLoop);
+}
+
+function spawnLandingDust(x, groundY) {
+  for (let i = 0; i < 8; i++) {
+    particles.push({
+      x: x + (Math.random() - 0.5) * 28,
+      y: groundY - 2,
+      vx: (i < 4 ? -1 : 1) * (1.5 + Math.random() * 2.5),
+      vy: -0.6 - Math.random() * 1.4,
+      color: '#d6c5ae',
+      life: 16
+    });
+  }
 }
 
 function spawnSparks(x, y, color) {
@@ -4131,7 +4409,15 @@ function doAction(type) {
     }
     if (!superUsed2) shakti2 = Math.min(100, shakti2 + 5);
 
-    shakeFrames = comboName ? 8 : 4;
+    if (comboName) {
+      hitStopFrames = 2;
+      screenFlashAlpha = 0.22;
+      screenFlashColor = FIGHTERS[p1Idx].aura;
+    }
+    if (fullForm1) {
+      shockwaves.push({ x: x2, y: groundY - 56, r: 8, color: FIGHTERS[p1Idx].aura, life: 14 });
+    }
+    shakeFrames = comboName ? 9 : 4;
     spawnSparks(x2, groundY - 56, FIGHTERS[p1Idx].aura);
     addPopup(x2, groundY - 108, '-' + dmg, '#ffeaa7');
     updateHUD();
