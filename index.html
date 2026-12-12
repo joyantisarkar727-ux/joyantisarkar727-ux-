@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#09070d">
 <link rel="manifest" href="manifest.json">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <title>SHADOW ANIME DUEL</title>
 <style>
   :root {
@@ -270,12 +269,20 @@
     top: -6px;
     padding: 1px 4px;
     border-radius: 4px;
-    font-size: 0.48rem;
+    font-size: 0.46rem;
     font-weight: 900;
     z-index: 2;
   }
   .b-p1 { left: 2px; background: #f39c12; color: #000; }
   .b-p2 { right: 2px; background: #3498db; color: #fff; }
+  .b-boss {
+    left: 50%;
+    transform: translateX(-50%);
+    top: -7px;
+    background: linear-gradient(135deg, #ff3f34, #f1c40f);
+    color: #000;
+    border: 1px solid #fff;
+  }
 
   .opt-row {
     display: flex;
@@ -300,6 +307,11 @@
     border-color: #f39c12;
     background: rgba(243, 156, 18, 0.24);
     color: #ffeaa7;
+  }
+  .pill-opt.boss-hard.active {
+    border-color: #ff3f34;
+    background: rgba(255, 63, 52, 0.3);
+    color: #ff9ff3;
   }
 
   .lobby-btns {
@@ -399,24 +411,59 @@
     padding: 6px 24px;
     border-radius: 8px;
   }
+  .btn-create-big {
+    background: linear-gradient(180deg, #f39c12, #b8660b);
+    border: 1.5px solid #ffeaa7;
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.88rem;
+    padding: 10px 22px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+    width: 100%;
+    max-width: 260px;
+  }
+  .btn-join-big {
+    background: linear-gradient(180deg, #2ecc71, #1e8449);
+    border: 1.5px solid #a3e4d7;
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.88rem;
+    padding: 9px 18px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+    display: none;
+  }
   .code-inp {
-    width: 115px;
+    width: 150px;
     background: #0d0912;
     border: 1.5px solid #9e733c;
-    border-radius: 8px;
+    border-radius: 10px;
     color: #fff;
     text-align: center;
     font-weight: 900;
     letter-spacing: 3px;
     text-transform: uppercase;
-    font-size: 1rem;
-    padding: 7px;
+    font-size: 1.05rem;
+    padding: 8px;
+  }
+  .room-code-display {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: #ffeaa7;
+    background: #0d0912;
+    border: 2px dashed #f39c12;
+    border-radius: 12px;
+    padding: 8px 20px;
+    display: inline-block;
+    margin: 6px 0;
   }
   #friend-status {
     font-size: 0.74rem;
     font-weight: 800;
     color: #2ecc71;
-    margin-bottom: 10px;
+    margin: 8px 0;
     min-height: 18px;
   }
 
@@ -512,6 +559,9 @@
     background: linear-gradient(180deg, #ffeaa7, #f39c12);
     transition: width 0.14s ease-out;
     float: right;
+  }
+  .hp-fill-2.boss-hp {
+    background: linear-gradient(180deg, #ff7979, #eb4d4b, #6ab04c);
   }
   .shakti-row {
     display: flex;
@@ -792,12 +842,12 @@
           <span>CPU</span>
           <button class="pill-opt" id="cpu-1" onclick="selectCpu(1)">EASY</button>
           <button class="pill-opt" id="cpu-2" onclick="selectCpu(2)">NORMAL</button>
-          <button class="pill-opt active" id="cpu-3" onclick="selectCpu(3)">HARD</button>
+          <button class="pill-opt boss-hard active" id="cpu-3" onclick="selectCpu(3)">HARD (BOSS)</button>
         </div>
 
         <div class="lobby-btns">
           <button class="l-btn btn-find" onclick="quickRandomFight()">FIND MATCH</button>
-          <button class="l-btn btn-friend" onclick="toggleModal('friend-modal', true)">PLAY WITH A FRIEND</button>
+          <button class="l-btn btn-friend" onclick="openFriendModal()">PLAY WITH A FRIEND</button>
           <button class="l-btn btn-fight" onclick="startSoloSeries()">FIGHT!</button>
         </div>
       </div>
@@ -815,8 +865,8 @@
         <div class="np-sup" id="np-p1-super">SUPER &middot; RYOIKI TENKAI: MURYOKUSHO</div>
       </div>
       <div class="np-box right">
-        <div class="np-sub" id="np-p2-role">CPU</div>
-        <div class="np-main" id="np-p2-name">SUKUNA</div>
+        <div class="np-sub" id="np-p2-role">KING OF CURSES BOSS</div>
+        <div class="np-main" id="np-p2-name">SUKUNA (BOSS)</div>
         <div class="np-sup" id="np-p2-super">SUPER &middot; RYOIKI TENKAI: FUKUMA MIZUSHI</div>
       </div>
     </div>
@@ -856,7 +906,7 @@
         <canvas id="port-p2" class="portrait" width="42" height="42"></canvas>
         <div class="bar-group">
           <div class="name-row">
-            <span class="fname" id="hud-name-2" style="color: #54a0ff;">SUKUNA CPU</span>
+            <span class="fname" id="hud-name-2" style="color: #54a0ff;">SUKUNA (BOSS)</span>
             <div class="round-dots">
               <span class="rdot" id="p2-r1"></span>
               <span class="rdot" id="p2-r2"></span>
@@ -913,17 +963,34 @@
   </div>
 </div>
 
-<!-- REAL 1v1 FRIEND MULTIPLAYER MODAL -->
+<!-- REAL 1v1 ONLINE FRIEND MULTIPLAYER MODAL (STRICT ROLE SEPARATION) -->
 <div id="friend-modal" class="modal-bg">
   <div class="modal-box" style="max-width:420px;">
-    <div class="modal-title" style="font-size:1.2rem;">REAL 1v1 ONLINE FRIEND DUEL</div>
-    <p style="font-size:0.74rem;color:#d6c5ae;margin-bottom:8px;">1. Select your fighter first, then tap <b>CREATE</b> and share the 4-letter code with your friend.<br>2. Your friend enters the same code and taps <b>JOIN</b> to fight YOU live!</p>
-    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px;">
-      <button class="pill-opt active" style="padding:8px 14px;font-size:0.75rem;" onclick="createOnlineRoom()">CREATE</button>
-      <input class="code-inp" id="room-code" placeholder="CODE" maxlength="4">
-      <button class="pill-opt active" style="padding:8px 14px;font-size:0.75rem;" onclick="joinOnlineRoom()">JOIN</button>
+    <div class="modal-title" style="font-size:1.2rem;">1v1 ONLINE FRIEND DUEL</div>
+
+    <!-- VIEW 1: Initial Choice (Create Room OR Type Code to Join) -->
+    <div id="friend-setup-view">
+      <div id="create-section" style="margin-bottom:10px;">
+        <button class="btn-create-big" onclick="createOnlineRoom()">CREATE ROOM</button>
+        <div style="font-size:0.68rem;color:#a89582;margin-top:8px;">— OR ENTER FRIEND'S ROOM CODE —</div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:8px;">
+        <input class="code-inp" id="room-code" placeholder="CODE" maxlength="4" oninput="onCodeInput()">
+        <button class="btn-join-big" id="btn-join-room" onclick="joinOnlineRoom()">JOIN</button>
+      </div>
     </div>
-    <div id="friend-status">Ready to connect with your friend</div>
+
+    <!-- VIEW 2: Host Room Created (NO JOIN OPTION AT ALL!) -->
+    <div id="friend-host-view" style="display:none;">
+      <p style="font-size:0.74rem;color:#d6c5ae;">Share this 4-letter code with your friend:</p>
+      <div class="room-code-display" id="host-code-text">ABCD</div>
+      <div>
+        <button class="pill-opt active" style="padding:5px 14px;font-size:0.7rem;" onclick="copyRoomCode()">COPY CODE</button>
+      </div>
+    </div>
+
+    <div id="friend-status">Create a room or type your friend's code</div>
     <button class="btn-got" onclick="cancelOnlineRoom()">CLOSE</button>
   </div>
 </div>
@@ -981,8 +1048,6 @@ const NARRATOR_CLIPS = {
   gk: loadAudioFile('nar_gk.m4a', false, 1.0)
 };
 
-// Exact dialogue mapping:
-// 1video -> tanjiro | 2video -> goku | 3video -> naruto | 4video -> gojo | 5video -> luffy | latest video_1 -> sukuna
 const VOICE_CLIPS = {
   tanjiro: loadAudioFile('tanjiro.m4a', false, 1.0),
   goku:    loadAudioFile('goku.m4a',    false, 1.0),
@@ -1113,7 +1178,7 @@ function playClip(aud, fallbackType) {
 }
 
 // =========================================================================
-// 2. 6 AUTHENTIC ANIME FIGHTERS (WITH NEW SUKUNA DIALOGUE FROM VIDEO_1)
+// 2. 6 AUTHENTIC ANIME FIGHTERS (SUKUNA AS KING OF CURSES BOSS!)
 // =========================================================================
 const FIGHTERS = [
   {
@@ -1131,7 +1196,8 @@ const FIGHTERS = [
   {
     id: 'sukuna',
     name: 'SUKUNA',
-    fullName: 'RYOMEN SUKUNA',
+    isBoss: true,
+    fullName: 'RYOMEN SUKUNA (KING OF CURSES)',
     superName: 'RYOIKI TENKAI: FUKUMA MIZUSHI',
     grabName: 'KING OF CURSES NECK LIFT & CLEAVE SLAM',
     superQuote: 'Apni aukaat mein raha karo... bewakoof kahin ke!',
@@ -1191,15 +1257,18 @@ const FIGHTERS = [
 ];
 
 let p1Idx = 0; // GOJO
-let p2Idx = 1; // SUKUNA
+let p2Idx = 1; // SUKUNA (BOSS)
 let pickTarget = 1;
 let lobbyForm1 = false, lobbyForm2 = false;
 let stageIdx = 0;
-let aiLevel = 3;
+let aiLevel = 3; // HARD (BOSS)
 
-let hp1 = 100, hp2 = 100;
+let hp1 = 100, maxHp1 = 100;
+let hp2 = 100, maxHp2 = 100;
+let isBossBattle = false;
+
 let shakti1 = 0, shakti2 = 0;
-let superUsed1 = false, superUsed2 = false; // Resets every round (1x per round = 2x in Round 1 & 2!)
+let superUsed1 = false, superUsed2 = false;
 
 let x1 = 180, x2 = 540, y1 = 0, y2 = 0, vy1 = 0, vy2 = 0, vx1 = 0, vx2 = 0;
 let isBlocking1 = false, isBlocking2 = false;
@@ -1234,15 +1303,24 @@ let aiBrainTimer = 0;
 let aiMode = 'neutral';
 
 // =========================================================================
-// REAL ONLINE 1v1 FRIEND MULTIPLAYER (PEERJS WEBRTC + BROADCAST FALLBACK)
+// ULTRA-RELIABLE REAL-TIME 1v1 MULTIPLAYER OVER SECURE WEBSOCKET (MQTT WSS)
+// Works across all mobile carriers (Jio, Airtel, Vi) with zero NAT issues!
 // =========================================================================
 let isOnlineFriend = false;
 let isHost = true;
-let peerInstance = null;
-let friendConn = null;
-let localChan = null;
+let activeRoomCode = '';
+let mqttWs = null;
+let mqttPingTimer = null;
+let guestHelloTimer = null;
 let netSyncTimer = null;
+let localChan = null;
+const myClientId = 'sad_' + Math.random().toString(36).slice(2, 10);
 let remoteJoyX = 0, remoteJoyY = 0;
+
+const WSS_BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
+];
 
 function setFriendStatus(msg, col) {
   const el = document.getElementById('friend-status');
@@ -1252,16 +1330,162 @@ function setFriendStatus(msg, col) {
   }
 }
 
+function encodeVarInt(len) {
+  const out = [];
+  do {
+    let b = len % 128;
+    len = Math.floor(len / 128);
+    if (len > 0) b |= 0x80;
+    out.push(b);
+  } while (len > 0);
+  return out;
+}
+
+function encodeUtf8Str(str) {
+  const bytes = new TextEncoder().encode(str);
+  return [(bytes.length >> 8) & 0xFF, bytes.length & 0xFF, ...bytes];
+}
+
+function buildMqttConnect(cid) {
+  const vh = [0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C];
+  const pay = encodeUtf8Str(cid);
+  return new Uint8Array([0x10, ...encodeVarInt(vh.length + pay.length), ...vh, ...pay]);
+}
+
+function buildMqttSubscribe(topic) {
+  const vh = [0x00, 0x01];
+  const pay = [...encodeUtf8Str(topic), 0x00];
+  return new Uint8Array([0x82, ...encodeVarInt(vh.length + pay.length), ...vh, ...pay]);
+}
+
+function buildMqttPublish(topic, jsonStr) {
+  const vh = encodeUtf8Str(topic);
+  const pay = new TextEncoder().encode(jsonStr);
+  return new Uint8Array([0x30, ...encodeVarInt(vh.length + pay.length), ...vh, ...pay]);
+}
+
+function connectRoomRelay(roomCode, asHost, brokerIdx) {
+  const bIdx = brokerIdx || 0;
+  const brokerUrl = WSS_BROKERS[bIdx % WSS_BROKERS.length];
+  const topic = 'shadowanimeduel/room/' + roomCode;
+
+  if (mqttWs) {
+    try { mqttWs.close(); } catch (e) {}
+    mqttWs = null;
+  }
+  clearInterval(mqttPingTimer);
+
+  try {
+    const ws = new WebSocket(brokerUrl, 'mqtt');
+    ws.binaryType = 'arraybuffer';
+    mqttWs = ws;
+
+    const connTimeout = setTimeout(() => {
+      if (ws.readyState !== WebSocket.OPEN) {
+        try { ws.close(); } catch (e) {}
+        if (bIdx + 1 < WSS_BROKERS.length) {
+          connectRoomRelay(roomCode, asHost, bIdx + 1);
+        }
+      }
+    }, 4500);
+
+    ws.onopen = () => {
+      clearTimeout(connTimeout);
+      ws.send(buildMqttConnect(myClientId));
+      mqttPingTimer = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(new Uint8Array([0xC0, 0x00]));
+        }
+      }, 22000);
+    };
+
+    ws.onmessage = (ev) => {
+      const bytes = new Uint8Array(ev.data);
+      let pos = 0;
+      while (pos < bytes.length) {
+        const hdr = bytes[pos];
+        const pktType = hdr & 0xF0;
+        let mult = 1, remLen = 0, lenBytes = 0;
+        let b;
+        do {
+          if (pos + 1 + lenBytes >= bytes.length) return;
+          b = bytes[pos + 1 + lenBytes];
+          remLen += (b & 127) * mult;
+          mult *= 128;
+          lenBytes++;
+        } while ((b & 128) !== 0);
+
+        const pktStart = pos + 1 + lenBytes;
+        const pktEnd = pktStart + remLen;
+        if (pktEnd > bytes.length) break;
+
+        if (pktType === 0x20) {
+          // CONNACK received -> Subscribe to room topic!
+          ws.send(buildMqttSubscribe(topic));
+          if (asHost) {
+            setFriendStatus('Room Ready! Waiting for friend to join...', '#2ecc71');
+          } else {
+            setFriendStatus('Connected! Joining friend room ' + roomCode + '...', '#00f2fe');
+            clearInterval(guestHelloTimer);
+            const sendHello = () => sendNetPacket({ type: 'guest_hello', fighterIdx: p1Idx });
+            sendHello();
+            guestHelloTimer = setInterval(sendHello, 1100);
+          }
+        } else if (pktType === 0x30) {
+          // PUBLISH received
+          const tLen = (bytes[pktStart] << 8) | bytes[pktStart + 1];
+          const qos = (hdr & 0x06) >> 1;
+          const payStart = pktStart + 2 + tLen + (qos > 0 ? 2 : 0);
+          if (payStart <= pktEnd) {
+            try {
+              const txt = new TextDecoder().decode(bytes.slice(payStart, pktEnd));
+              const msg = JSON.parse(txt);
+              if (msg && msg.senderId !== myClientId) {
+                handleNetPacket(msg);
+              }
+            } catch (e) {}
+          }
+        }
+        pos = pktEnd;
+      }
+    };
+
+    ws.onerror = () => {
+      clearTimeout(connTimeout);
+      if (bIdx + 1 < WSS_BROKERS.length) {
+        connectRoomRelay(roomCode, asHost, bIdx + 1);
+      } else {
+        setFriendStatus('Check internet connection and retry.', '#ff4757');
+      }
+    };
+  } catch (e) {
+    setFriendStatus('Network error. Check internet connection.', '#ff4757');
+  }
+}
+
+function sendNetPacket(obj) {
+  obj.senderId = myClientId;
+  const jsonStr = JSON.stringify(obj);
+  if (mqttWs && mqttWs.readyState === WebSocket.OPEN && activeRoomCode) {
+    try {
+      mqttWs.send(buildMqttPublish('shadowanimeduel/room/' + activeRoomCode, jsonStr));
+    } catch (e) {}
+  }
+  if (localChan) {
+    try { localChan.postMessage(obj); } catch (e) {}
+  }
+}
+
 function cleanupNetwork() {
   clearInterval(netSyncTimer);
+  clearInterval(mqttPingTimer);
+  clearInterval(guestHelloTimer);
   netSyncTimer = null;
-  if (friendConn) {
-    try { friendConn.close(); } catch (e) {}
-    friendConn = null;
-  }
-  if (peerInstance) {
-    try { peerInstance.destroy(); } catch (e) {}
-    peerInstance = null;
+  mqttPingTimer = null;
+  guestHelloTimer = null;
+  if (mqttWs) {
+    try { mqttWs.close(); } catch (e) {}
+    mqttWs = null;
   }
   if (localChan) {
     try { localChan.close(); } catch (e) {}
@@ -1269,22 +1493,13 @@ function cleanupNetwork() {
   }
   isOnlineFriend = false;
   isHost = true;
-}
-
-function sendNetPacket(obj) {
-  if (friendConn && friendConn.open) {
-    try { friendConn.send(obj); } catch (e) {}
-  }
-  if (localChan) {
-    try { localChan.postMessage(obj); } catch (e) {}
-  }
+  activeRoomCode = '';
 }
 
 function handleNetPacket(msg) {
   if (!msg || !msg.type) return;
 
-  if (msg.type === 'guest_hello') {
-    // Host receives guest's fighter choice and launches synchronized 1v1 match!
+  if (msg.type === 'guest_hello' && isHost && !isRunning) {
     p2Idx = msg.fighterIdx;
     renderLobby();
     sendNetPacket({ type: 'start_match', p1Idx: p1Idx, p2Idx: p2Idx, stageIdx: stageIdx });
@@ -1292,8 +1507,8 @@ function handleNetPacket(msg) {
     isOnlineFriend = true;
     isHost = true;
     startMatchSeries();
-  } else if (msg.type === 'start_match') {
-    // Guest receives start signal from host!
+  } else if (msg.type === 'start_match' && !isHost && !isRunning) {
+    clearInterval(guestHelloTimer);
     p1Idx = msg.p1Idx;
     p2Idx = msg.p2Idx;
     stageIdx = msg.stageIdx;
@@ -1303,14 +1518,12 @@ function handleNetPacket(msg) {
     isHost = false;
     startMatchSeries();
   } else if (msg.type === 'guest_input' && isHost) {
-    // Host processes guest's real-time joystick & button attacks!
     remoteJoyX = msg.jx || 0;
     remoteJoyY = msg.jy || 0;
     if (msg.act) {
       executePlayer2Action(msg.act, remoteJoyX, remoteJoyY);
     }
   } else if (msg.type === 'state_sync' && !isHost) {
-    // Guest smoothly mirrors authoritative arena state from host!
     const w = document.getElementById('game-canvas').width || window.innerWidth;
     x1 = msg.rx1 * w;
     x2 = msg.rx2 * w;
@@ -1318,6 +1531,8 @@ function handleNetPacket(msg) {
     y2 = msg.y2;
     hp1 = msg.hp1;
     hp2 = msg.hp2;
+    maxHp1 = msg.maxHp1 || 100;
+    maxHp2 = msg.maxHp2 || 100;
     shakti1 = msg.shakti1;
     shakti2 = msg.shakti2;
     superUsed1 = msg.superUsed1;
@@ -1344,110 +1559,89 @@ function handleNetPacket(msg) {
   }
 }
 
+// Reset Friend Modal to clean initial view ("Create Room" OR "Enter Code")
+function openFriendModal() {
+  initAudio();
+  cleanupNetwork();
+  document.getElementById('friend-setup-view').style.display = 'block';
+  document.getElementById('create-section').style.display = 'block';
+  document.getElementById('friend-host-view').style.display = 'none';
+  document.getElementById('room-code').value = '';
+  document.getElementById('btn-join-room').style.display = 'none';
+  setFriendStatus('Create a room or enter your friend\'s code', '#2ecc71');
+  toggleModal('friend-modal', true);
+}
+
+// Show JOIN button ONLY when user types a code (and hide Create Room while typing)
+function onCodeInput() {
+  const val = document.getElementById('room-code').value.trim();
+  const joinBtn = document.getElementById('btn-join-room');
+  const createSec = document.getElementById('create-section');
+  if (val.length > 0) {
+    joinBtn.style.display = 'inline-block';
+    createSec.style.display = 'none';
+    setFriendStatus('Tap JOIN to connect with your friend', '#00f2fe');
+  } else {
+    joinBtn.style.display = 'none';
+    createSec.style.display = 'block';
+    setFriendStatus('Create a room or enter your friend\'s code', '#2ecc71');
+  }
+}
+
+// Host creates room: hides ALL Join options completely!
 function createOnlineRoom() {
   initAudio();
   cleanupNetwork();
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  document.getElementById('room-code').value = code;
-  setFriendStatus('Creating room ' + code + '...', '#ffa502');
+  activeRoomCode = code;
+  isHost = true;
 
-  // Same-browser tab channel fallback
+  // Hide setup/join view completely so host has NO join option
+  document.getElementById('friend-setup-view').style.display = 'none';
+  document.getElementById('friend-host-view').style.display = 'block';
+  document.getElementById('host-code-text').innerText = code;
+  setFriendStatus('Connecting to live server...', '#ffa502');
+
   try {
     localChan = new BroadcastChannel('sad-room-' + code);
-    localChan.onmessage = (ev) => handleNetPacket(ev.data);
+    localChan.onmessage = (ev) => {
+      if (ev.data && ev.data.senderId !== myClientId) handleNetPacket(ev.data);
+    };
   } catch (e) {}
 
-  if (typeof Peer === 'undefined') {
-    setFriendStatus('Room ' + code + ' ready! Share code with friend.', '#2ecc71');
-    return;
-  }
+  connectRoomRelay(code, true, 0);
+}
 
-  try {
-    peerInstance = new Peer('sad-duel-' + code, {
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ]
-      }
-    });
-    peerInstance.on('open', () => {
-      setFriendStatus('Room Ready! Share Code: ' + code + ' — Waiting for friend...', '#2ecc71');
-    });
-    peerInstance.on('connection', (conn) => {
-      friendConn = conn;
-      friendConn.on('data', (data) => handleNetPacket(data));
-      friendConn.on('open', () => {
-        setFriendStatus('Friend Connected! Launching 1v1 Duel...', '#00f2fe');
-      });
-      friendConn.on('close', () => {
-        if (isOnlineFriend && isRunning) {
-          showTopMessage('DISCONNECTED', 'Friend left the match', 2500, '#ff4757');
-          exitArena();
-        }
-      });
-    });
-    peerInstance.on('error', (err) => {
-      setFriendStatus('Connection issue (' + err.type + '). Try again.', '#ff4757');
-    });
-  } catch (e) {
-    setFriendStatus('Room ' + code + ' created! Waiting for friend...', '#2ecc71');
+function copyRoomCode() {
+  if (!activeRoomCode) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(activeRoomCode).catch(() => {});
   }
+  setFriendStatus('Code ' + activeRoomCode + ' copied! Send it to your friend.', '#00f2fe');
 }
 
 function joinOnlineRoom() {
   initAudio();
   const code = document.getElementById('room-code').value.trim().toUpperCase();
   if (code.length !== 4) {
-    setFriendStatus('Please enter the 4-character code from your friend!', '#ff4757');
+    setFriendStatus('Please enter all 4 characters of your friend\'s code!', '#ff4757');
     return;
   }
   cleanupNetwork();
-  setFriendStatus('Connecting to friend room ' + code + '...', '#ffa502');
+  activeRoomCode = code;
+  isHost = false;
+  setFriendStatus('Joining room ' + code + '...', '#ffa502');
 
-  // Same-browser tab channel fallback
   try {
     localChan = new BroadcastChannel('sad-room-' + code);
-    localChan.onmessage = (ev) => handleNetPacket(ev.data);
-    localChan.postMessage({ type: 'guest_hello', fighterIdx: p1Idx });
+    localChan.onmessage = (ev) => {
+      if (ev.data && ev.data.senderId !== myClientId) handleNetPacket(ev.data);
+    };
   } catch (e) {}
 
-  if (typeof Peer === 'undefined') {
-    setFriendStatus('Network library unavailable. Check internet.', '#ff4757');
-    return;
-  }
-
-  try {
-    peerInstance = new Peer({
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ]
-      }
-    });
-    peerInstance.on('open', () => {
-      const conn = peerInstance.connect('sad-duel-' + code, { reliable: true });
-      friendConn = conn;
-      conn.on('open', () => {
-        setFriendStatus('Connected! Starting 1v1 Fight with Friend...', '#00f2fe');
-        conn.send({ type: 'guest_hello', fighterIdx: p1Idx });
-      });
-      conn.on('data', (data) => handleNetPacket(data));
-      conn.on('error', () => {
-        setFriendStatus('Could not reach code ' + code + '. Check code & retry.', '#ff4757');
-      });
-    });
-    peerInstance.on('error', (err) => {
-      setFriendStatus('Room not found (' + code + '). Ask friend to tap CREATE first.', '#ff4757');
-    });
-  } catch (e) {
-    setFriendStatus('Failed to connect to room ' + code, '#ff4757');
-  }
+  connectRoomRelay(code, false, 0);
 }
 
 function cancelOnlineRoom() {
@@ -1504,8 +1698,14 @@ function selectStage(idx) {
 function selectCpu(lvl) {
   aiLevel = lvl;
   [1, 2, 3].forEach(i => {
-    document.getElementById('cpu-' + i).className = i === lvl ? 'pill-opt active' : 'pill-opt';
+    const btn = document.getElementById('cpu-' + i);
+    if (i === 3) {
+      btn.className = i === lvl ? 'pill-opt boss-hard active' : 'pill-opt boss-hard';
+    } else {
+      btn.className = i === lvl ? 'pill-opt active' : 'pill-opt';
+    }
   });
+  renderLobby();
 }
 
 function quickRandomFight() {
@@ -1703,12 +1903,14 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     headTilt = -0.24;
   }
 
-  if (isFull || state === 'super') {
+  // Boss Aura or Full Form Aura
+  const showBossAura = (f.id === 'sukuna' && isBossBattle);
+  if (isFull || state === 'super' || showBossAura) {
     ctx.save();
     ctx.shadowBlur = 34;
     ctx.shadowColor = f.aura;
     const auraGrad = ctx.createRadialGradient(0, hipY - 26, 6, 0, hipY - 26, 78);
-    auraGrad.addColorStop(0, f.aura + '88');
+    auraGrad.addColorStop(0, f.aura + (showBossAura && !isFull ? '55' : '88'));
     auraGrad.addColorStop(0.55, f.aura + '33');
     auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = auraGrad;
@@ -1761,7 +1963,9 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     hair1 = '#f5f8ff'; hair2 = '#b8c6db'; hairHi = '#ffffff';
   } else if (f.id === 'sukuna') {
     pantBase = '#e8ecf2'; pantHi = '#ffffff'; pantSh = '#b2bec3';
-    topBase = isFull ? '#380b0b' : '#f1f2f6'; topHi = isFull ? '#6e1919' : '#ffffff'; topSh = isFull ? '#140303' : '#b2bec3';
+    topBase = (isFull || showBossAura) ? '#380b0b' : '#f1f2f6';
+    topHi = (isFull || showBossAura) ? '#6e1919' : '#ffffff';
+    topSh = (isFull || showBossAura) ? '#140303' : '#b2bec3';
     beltCol = '#111111';
     hair1 = '#ff7979'; hair2 = '#b33939'; hairHi = '#fab1a0';
   } else if (f.id === 'tanjiro') {
@@ -1825,7 +2029,7 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   draw3DLimb(ctx, bElX, bElY, bHandX, bHandY, 6.4, 5.4, armBase, armHi, armSh, topFold);
   draw3DHand(ctx, bHandX, bHandY, skin1, skin2, backHandPose);
 
-  if (f.id === 'sukuna' && isFull) {
+  if (f.id === 'sukuna' && (isFull || showBossAura)) {
     draw3DLimb(ctx, -6, -26, -20, -15, 6.8, 5.2, skin1, '#fff2e2', skin2);
     draw3DLimb(ctx, 8, -26, 24, -17, 6.8, 5.2, skin1, '#fff2e2', skin2);
   }
@@ -1948,7 +2152,7 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     ctx.fillStyle = '#111111';
     ctx.fillRect(-4, -18, 7, 2);
     ctx.fillRect(2, -6, 6, 1.8);
-    if (isFull) {
+    if (isFull || showBossAura) {
       ctx.fillStyle = '#ff3f34';
       ctx.fillRect(5, -8, 4.5, 2.5);
     }
@@ -2113,7 +2317,7 @@ function drawPortrait(canvas, fighter, isFull) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const bg = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.35, 2, canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.75);
-  bg.addColorStop(0, '#362742');
+  bg.addColorStop(0, fighter.isBoss ? '#591616' : '#362742');
   bg.addColorStop(1, '#140e1a');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2134,6 +2338,7 @@ function renderLobby() {
     const isP2 = idx === p2Idx;
     slot.className = 'p-slot' + (isP1 ? ' is-p1' : '') + (isP2 ? ' is-p2' : '');
     let badges = '';
+    if (f.isBoss) badges += '<span class="badge-corner b-boss">BOSS</span>';
     if (isP1) badges += '<span class="badge-corner b-p1">1P</span>';
     if (isP2) badges += '<span class="badge-corner b-p2">2P</span>';
     slot.innerHTML = `${badges}<canvas width="44" height="44"></canvas><b>${f.name}</b>`;
@@ -2147,9 +2352,11 @@ function renderLobby() {
     drawPortrait(slot.querySelector('canvas'), f, false);
   });
 
+  const bossActive = (FIGHTERS[p2Idx].id === 'sukuna' && aiLevel === 3);
   document.getElementById('np-p1-name').innerText = FIGHTERS[p1Idx].name;
   document.getElementById('np-p1-super').innerText = 'SUPER · ' + FIGHTERS[p1Idx].superName;
-  document.getElementById('np-p2-name').innerText = FIGHTERS[p2Idx].name;
+  document.getElementById('np-p2-role').innerText = bossActive ? 'KING OF CURSES BOSS' : 'CPU';
+  document.getElementById('np-p2-name').innerText = bossActive ? 'SUKUNA (BOSS)' : FIGHTERS[p2Idx].name;
   document.getElementById('np-p2-super').innerText = 'SUPER · ' + FIGHTERS[p2Idx].superName;
 }
 
@@ -2278,8 +2485,15 @@ function setupRound() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
+  // Check if CPU is Sukuna on HARD mode -> KING OF CURSES BOSS (240 HP)!
+  isBossBattle = (!isOnlineFriend && FIGHTERS[p2Idx].id === 'sukuna' && aiLevel === 3);
+
+  maxHp1 = 100;
   hp1 = 100;
-  hp2 = 100;
+  maxHp2 = isBossBattle ? 240 : 100;
+  hp2 = maxHp2;
+
+  document.getElementById('hp-2').className = isBossBattle ? 'hp-fill-2 boss-hp' : 'hp-fill-2';
 
   // Reset SHAKTI & superUsed every round: 1x per round -> 2x across Round 1 & Round 2!
   shakti1 = 0;
@@ -2287,7 +2501,7 @@ function setupRound() {
   superUsed1 = false;
   superUsed2 = false;
   fullForm1 = false;
-  fullForm2 = false;
+  fullForm2 = isBossBattle;
 
   x1 = canvas.width * 0.28;
   x2 = canvas.width * 0.72;
@@ -2327,14 +2541,17 @@ function setupRound() {
   popups = [];
   roundActive = false;
   aiActionQueue = [];
-  aiBrainTimer = 5;
+  aiBrainTimer = 4;
 
   const rText = currentRound === 3 ? 'FINAL ROUND' : 'ROUND ' + currentRound;
   document.getElementById('round-label').innerText = rText;
   document.getElementById('hud-name-1').innerText = FIGHTERS[p1Idx].name + (isOnlineFriend && isHost ? ' (YOU)' : '');
-  document.getElementById('hud-name-2').innerText = FIGHTERS[p2Idx].name + (isOnlineFriend ? (isHost ? ' (FRIEND)' : ' (YOU)') : ' CPU');
+  document.getElementById('hud-name-2').innerText = isBossBattle
+    ? 'SUKUNA [BOSS]'
+    : FIGHTERS[p2Idx].name + (isOnlineFriend ? (isHost ? ' (FRIEND)' : ' (YOU)') : ' CPU');
+
   drawPortrait(document.getElementById('port-p1'), FIGHTERS[p1Idx], false);
-  drawPortrait(document.getElementById('port-p2'), FIGHTERS[p2Idx], false);
+  drawPortrait(document.getElementById('port-p2'), FIGHTERS[p2Idx], isBossBattle);
   document.getElementById('timer').innerText = timer;
 
   updateHUD();
@@ -2346,7 +2563,6 @@ function setupRound() {
   startSynthFallbackBgm();
   gameLoop();
 
-  // Start 30Hz Multiplayer Sync Loop if playing 1v1 with Friend
   if (isOnlineFriend) {
     netSyncTimer = setInterval(() => {
       if (!isRunning) return;
@@ -2355,7 +2571,7 @@ function setupRound() {
         sendNetPacket({
           type: 'state_sync',
           rx1: x1 / cw, rx2: x2 / cw,
-          y1, y2, hp1, hp2,
+          y1, y2, hp1, hp2, maxHp1, maxHp2,
           shakti1, shakti2,
           superUsed1, superUsed2,
           fullForm1, fullForm2,
@@ -2366,25 +2582,35 @@ function setupRound() {
           timer
         });
       } else {
-        // Guest continuously sends joystick movement to host
         sendNetPacket({ type: 'guest_input', jx: joyX, jy: joyY, act: null });
       }
     }, 33);
   }
 
   playClip(currentRound === 2 ? NARRATOR_CLIPS.r2 : NARRATOR_CLIPS.r1);
-  showTopMessage(rText, isOnlineFriend ? '1v1 ONLINE FRIEND DUEL — FIGHT!' : 'FIGHT!', 2000, '#ffa502');
+  if (isBossBattle) {
+    showTopMessage('BOSS BATTLE', 'KING OF CURSES SUKUNA — FIGHT!', 2400, '#ff3f34');
+  } else {
+    showTopMessage(rText, isOnlineFriend ? '1v1 FRIEND DUEL — FIGHT!' : 'FIGHT!', 2000, '#ffa502');
+  }
   setTimeout(() => {
     roundActive = true;
   }, 1600);
 
   timerInterval = setInterval(() => {
     if (!roundActive || activeSuper || activeGrab) return;
-    if (isOnlineFriend && !isHost) return; // Host drives clock
+    if (isOnlineFriend && !isHost) return;
     timer--;
     document.getElementById('timer').innerText = timer;
+
+    // Boss Sukuna slowly regenerates +1 HP every 3 seconds when not stunned!
+    if (isBossBattle && timer % 3 === 0 && hp2 > 0 && hp2 < maxHp2 && stun2 === 0 && knockdown2 === 0) {
+      hp2 = Math.min(maxHp2, hp2 + 1);
+      updateHUD();
+    }
+
     if (timer <= 0) {
-      onRoundEnd(hp1 >= hp2);
+      onRoundEnd((hp1 / maxHp1) >= (hp2 / maxHp2));
     }
   }, 1000);
 }
@@ -2456,13 +2682,15 @@ function updateAndDrawCharacterGrab(ctx, w, groundY) {
       spawnSparks(isP1 ? x2 : x1, groundY - 75, attacker.aura);
       if (isP1) {
         state1 = g.fighterId === 'sukuna' ? 'sp_punch' : 'punch';
-        hp2 = Math.max(0, hp2 - 4);
-        addPopup(x2, groundY - 115, g.fighterId === 'sukuna' ? 'CLEAVE! -4' : 'SMASH! -4', '#ffeaa7');
+        const d1 = isBossBattle ? 3 : 4;
+        hp2 = Math.max(0, hp2 - d1);
+        addPopup(x2, groundY - 115, g.fighterId === 'sukuna' ? 'CLEAVE! -' + d1 : 'SMASH! -' + d1, '#ffeaa7');
       } else {
         state2 = g.fighterId === 'sukuna' ? 'sp_punch' : 'punch';
         state2Start = Date.now();
-        hp1 = Math.max(0, hp1 - 4);
-        addPopup(x1, groundY - 115, 'SMASH! -4', '#ff4757');
+        const d2 = isBossBattle ? 7 : 4;
+        hp1 = Math.max(0, hp1 - d2);
+        addPopup(x1, groundY - 115, isBossBattle ? 'BOSS CLEAVE! -' + d2 : 'SMASH! -' + d2, '#ff4757');
       }
       updateHUD();
     }
@@ -2474,21 +2702,23 @@ function updateAndDrawCharacterGrab(ctx, w, groundY) {
     spawnSparks(targetX, groundY - 55, '#2ecc71');
     if (isP1) {
       state1 = 'kick';
-      hp2 = Math.max(0, hp2 - 6);
+      const t1 = isBossBattle ? 5 : 6;
+      hp2 = Math.max(0, hp2 - t1);
       knockdown2 = 40;
       vx2 = 11.5;
       vy2 = -8.5;
       if (!superUsed1) shakti1 = Math.min(100, shakti1 + 12);
-      addPopup(x2, groundY - 115, 'THROW! -6', '#2ecc71');
+      addPopup(x2, groundY - 115, 'THROW! -' + t1, '#2ecc71');
     } else {
       state2 = 'kick';
       state2Start = Date.now();
-      hp1 = Math.max(0, hp1 - 6);
+      const t2 = isBossBattle ? 9 : 6;
+      hp1 = Math.max(0, hp1 - t2);
       knockdown1 = 40;
       vx1 = -11.5;
       vy1 = -8.5;
-      if (!superUsed2) shakti2 = Math.min(100, shakti2 + 12);
-      addPopup(x1, groundY - 115, 'THROW! -6', '#2ecc71');
+      if (!superUsed2) shakti2 = Math.min(100, shakti2 + 14);
+      addPopup(x1, groundY - 115, 'THROW! -' + t2, '#2ecc71');
     }
     updateHUD();
   }
@@ -2644,7 +2874,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
   const elapsed = performance.now() - s.startTime;
   const progress = Math.min(1, elapsed / s.durationMs);
 
-  // Caster rises HIGH into the air ("hawar utha jaba") while opponent stays grounded below!
   const isP1 = s.owner === 1;
   const targetFloatY = -Math.min(172, h * 0.38);
   const riseEase = Math.min(1, progress / 0.20);
@@ -2674,7 +2903,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
 
   ctx.save();
 
-  // Dramatic Anime Radial Speed-Lines centered on floating caster
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
   ctx.lineWidth = 1.6;
   for (let ln = 0; ln < 24; ln++) {
@@ -2685,7 +2913,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
     ctx.stroke();
   }
 
-  // Rising Energy Pillar beneath floating caster
   const auraCol = FIGHTERS[isP1 ? p1Idx : p2Idx].aura;
   const pillarGrad = ctx.createLinearGradient(skyCasterX, skyCasterY, skyCasterX, groundY);
   pillarGrad.addColorStop(0, auraCol + '99');
@@ -2693,13 +2920,12 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
   ctx.fillStyle = pillarGrad;
   ctx.fillRect(skyCasterX - 28, skyCasterY, 56, groundY - skyCasterY);
 
-  // ==================== 1. GOJO: UNLIMITED VOID + HOLLOW PURPLE ====================
+  // 1. GOJO: UNLIMITED VOID + HOLLOW PURPLE
   if (s.fighterId === 'gojo') {
     const voidAlpha = Math.min(0.92, progress * 2.5);
     ctx.fillStyle = `rgba(3, 2, 14, ${voidAlpha})`;
     ctx.fillRect(0, 0, w, groundY);
 
-    // Cosmic Event Horizon Rings & Shooting Stars
     for (let r = 300; r > 20; r -= 24) {
       ctx.strokeStyle = `rgba(0, 242, 254, ${0.36 * voidAlpha})`;
       ctx.lineWidth = 2.2;
@@ -2779,20 +3005,17 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       if (beamProg >= 0.85 && !s.hitApplied) applySuperImpact(s);
     }
   }
-
-  // ==================== 2. SUKUNA: MALEVOLENT SHRINE + DIVINE FLAME FUGA ====================
+  // 2. SUKUNA: MALEVOLENT SHRINE + DIVINE FLAME FUGA
   else if (s.fighterId === 'sukuna') {
     ctx.fillStyle = 'rgba(26, 4, 4, 0.76)';
     ctx.fillRect(0, 0, w, h);
 
-    // Giant Crimson Eclipse Moon
     ctx.fillStyle = 'rgba(231, 76, 60, 0.45)';
     ctx.beginPath(); ctx.arc(skyCasterX, skyCasterY - 10, 95, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ff3f34';
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Multi-Tiered Demonic Malevolent Shrine Rising Behind Target
     const shrineRise = Math.min(1, progress * 3.2);
     const shY = groundY - 165 * shrineRise;
     ctx.fillStyle = '#1f0505';
@@ -2805,7 +3028,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
     ctx.fillRect(groundTargetX - 58, shY - 26, 116, 12);
     ctx.strokeRect(groundTargetX - 58, shY - 26, 116, 12);
 
-    // Storm of 3D Dismantle & Cleave Slashes
     if (progress > 0.22 && s.tickCount % 2 === 0) {
       slashes.push({
         x: groundTargetX + (Math.random() - 0.5) * 115,
@@ -2816,7 +3038,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       shakeFrames = 4;
     }
 
-    // Divine Flame (Fuga) Fire Pillar Arrow from Sky at 65% progress!
     if (progress > 0.62) {
       const fProg = Math.min(1, (progress - 0.62) / 0.22);
       const fx = skyCasterX + (groundTargetX - skyCasterX) * fProg;
@@ -2831,19 +3052,16 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       if (fProg >= 0.85 && !s.hitApplied) applySuperImpact(s);
     }
   }
-
-  // ==================== 3. TANJIRO: HINOKAMI KAGURA 3D FIRE DRAGON ====================
+  // 3. TANJIRO: HINOKAMI KAGURA 3D FIRE DRAGON
   else if (s.fighterId === 'tanjiro') {
     ctx.fillStyle = 'rgba(24, 6, 4, 0.68)';
     ctx.fillRect(0, 0, w, h);
 
-    // Blazing Solar Halo behind floating Tanjiro
     ctx.strokeStyle = '#ffa502';
     ctx.shadowBlur = 28; ctx.shadowColor = '#ff4757';
     ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(skyCasterX, skyCasterY - 10, 52, 0, Math.PI * 2); ctx.stroke();
 
-    // Multi-segment 3D Fire Dragon spiraling from sky onto opponent
     const dragonProg = Math.min(1, progress / 0.82);
     let headX = skyCasterX, headY = skyCasterY;
     for (let seg = 18; seg >= 0; seg--) {
@@ -2857,7 +3075,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       ctx.fillStyle = '#fff200';
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(4, rad * 0.45), 0, Math.PI * 2); ctx.fill();
     }
-    // Dragon Head Horns & Glowing Eyes
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(headX + s.dir * 8, headY - 5, 5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff200';
@@ -2868,13 +3085,11 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
 
     if (dragonProg >= 0.90 && !s.hitApplied) applySuperImpact(s);
   }
-
-  // ==================== 4. GOKU: SUPER SAIYAN GOD KAMEHAMEHA ====================
+  // 4. GOKU: SUPER SAIYAN GOD KAMEHAMEHA
   else if (s.fighterId === 'goku') {
     ctx.fillStyle = 'rgba(5, 12, 26, 0.68)';
     ctx.fillRect(0, 0, w, h);
 
-    // Golden Super Saiyan Lightning Aura
     ctx.strokeStyle = '#fff200';
     ctx.lineWidth = 2.6;
     for (let lt = 0; lt < 6; lt++) {
@@ -2909,7 +3124,6 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       ctx.lineWidth = 24;
       ctx.beginPath(); ctx.moveTo(handX, skyCasterY); ctx.lineTo(curX, curY); ctx.stroke();
 
-      // Travelling Kamehameha Shock-Rings along the beam
       for (let sr_i = 1; sr_i <= 3; sr_i++) {
         const rp = ((s.tickCount * 0.06 + sr_i * 0.33) % 1) * beamProg;
         const rx = handX + (groundTargetX - handX) * rp;
@@ -2922,13 +3136,11 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       if (beamProg >= 0.85 && !s.hitApplied) applySuperImpact(s);
     }
   }
-
-  // ==================== 5. NARUTO: BARYON KURAMA RASENSHURIKEN & PUSH ====================
+  // 5. NARUTO: BARYON KURAMA RASENSHURIKEN & PUSH
   else if (s.fighterId === 'naruto') {
     ctx.fillStyle = 'rgba(20, 10, 2, 0.65)';
     ctx.fillRect(0, 0, w, h);
 
-    // 9 Giant Golden Kurama Chakra Tails flaring behind floating Naruto
     ctx.strokeStyle = '#ff9f43';
     ctx.shadowBlur = 22; ctx.shadowColor = '#ff9f43';
     ctx.lineWidth = 6;
@@ -2973,13 +3185,11 @@ function updateAndDrawAnimatedSuper(ctx, w, h, groundY) {
       if (!s.hitApplied) applySuperImpact(s);
     }
   }
-
-  // ==================== 6. LUFFY: GEAR 5 SKY-HIGH BAJRANG GUN FIST ====================
+  // 6. LUFFY: GEAR 5 SKY-HIGH BAJRANG GUN FIST
   else if (s.fighterId === 'luffy') {
     ctx.fillStyle = 'rgba(12, 10, 22, 0.65)';
     ctx.fillRect(0, 0, w, h);
 
-    // Storm Clouds & Conqueror's Haki Lightning around Gear 5 Luffy
     ctx.fillStyle = 'rgba(240, 245, 255, 0.85)';
     for (let cl = 0; cl < 8; cl++) {
       ctx.beginPath();
@@ -3054,28 +3264,30 @@ function applySuperImpact(s) {
   }
 
   if (s.owner === 1) {
-    hp2 = Math.max(0, hp2 - 30);
+    // 30% of maxHp2 (or 45 HP vs 240 HP Boss Sukuna so it's challenging!)
+    const superDmg = isBossBattle ? 45 : 30;
+    hp2 = Math.max(0, hp2 - superDmg);
     knockdown2 = 42;
     vx2 = 11.5;
     vy2 = -9.0;
-    addPopup(x2, groundY - 115, 'SUPER -30%', '#ffa502');
+    addPopup(x2, groundY - 115, 'SUPER -' + superDmg, '#ffa502');
   } else {
-    hp1 = Math.max(0, hp1 - 30);
+    const cpuSuperDmg = isBossBattle ? 36 : 30;
+    hp1 = Math.max(0, hp1 - cpuSuperDmg);
     knockdown1 = 42;
     vx1 = -11.5;
     vy1 = -9.0;
-    addPopup(x1, groundY - 115, 'SUPER -30%', '#ff4757');
+    addPopup(x1, groundY - 115, 'SUPER -' + cpuSuperDmg, '#ff4757');
   }
   updateHUD();
 }
 
 // =========================================================================
-// 6. HUMAN-LIKE PRO ROBOT AI (DISABLED WHEN FIGHTING ONLINE FRIEND!)
+// 6. HUMAN-LIKE PRO ROBOT AI & RUTHLESS KING OF CURSES BOSS SUKUNA AI
 // =========================================================================
 function updateHumanProRobot(w, groundY) {
   if (!roundActive || activeSuper || activeGrab) return;
 
-  // When playing 1v1 with an online friend, NEVER let Robot AI control Player 2!
   if (isOnlineFriend) {
     if (knockdown2 > 0) { knockdown2--; return; }
     if (stun2 > 0) { stun2--; return; }
@@ -3108,22 +3320,29 @@ function updateHumanProRobot(w, groundY) {
 
   const dist = x2 - x1;
 
-  if (state1 === 'sweep' && dist < 140 && y2 === 0 && Math.random() < 0.3 * aiLevel) {
-    vy2 = -14.5;
-    isBlocking2 = false;
-    return;
+  // Dodge player low sweeps (Boss Sukuna dodges 85% of sweeps!)
+  if (state1 === 'sweep' && dist < 145 && y2 === 0) {
+    const dodgeChance = isBossBattle ? 0.85 : 0.3 * aiLevel;
+    if (Math.random() < dodgeChance) {
+      vy2 = -15.0;
+      isBlocking2 = false;
+      return;
+    }
   }
 
-  if ((state1 === 'punch' || state1 === 'kick' || state1 === 'sp_punch' || state1 === 'sp_kick') && dist < 135) {
-    if (Math.random() < 0.32 * aiLevel) {
+  // Smart Blocking (Boss Sukuna guards 75% of incoming attacks and counter-punishes!)
+  if ((state1 === 'punch' || state1 === 'kick' || state1 === 'sp_punch' || state1 === 'sp_kick') && dist < 138) {
+    const blockChance = isBossBattle ? 0.75 : 0.32 * aiLevel;
+    if (Math.random() < blockChance) {
       isBlocking2 = true;
-      aiActionQueue = [];
+      aiActionQueue = isBossBattle ? ['sp_punch', 'kick', 'sp_kick'] : [];
       return;
     }
   } else {
     isBlocking2 = false;
   }
 
+  // Unleash Super Power once per round when SHAKTI is 100%!
   if (!superUsed2 && shakti2 >= 100 && dist < 440 && knockdown1 === 0) {
     triggerAnimatedSuper(2);
     return;
@@ -3137,15 +3356,25 @@ function updateHumanProRobot(w, groundY) {
 
   aiBrainTimer--;
   if (aiBrainTimer <= 0) {
-    aiBrainTimer = Math.max(8, 22 - aiLevel * 4);
+    aiBrainTimer = isBossBattle ? 4 : Math.max(8, 22 - aiLevel * 4);
 
-    if (dist > 120) {
+    if (dist > 118) {
       aiMode = 'walk_in';
-    } else if (dist < 62 && Math.random() < 0.25) {
+    } else if (dist < 62 && Math.random() < (isBossBattle ? 0.15 : 0.25)) {
       aiMode = 'walk_back';
     } else {
       if (isBlocking1) {
-        aiActionQueue = [Math.random() < 0.65 ? 'grab' : 'sweep'];
+        // Punish blocking players immediately with Grab or Sweep!
+        aiActionQueue = [Math.random() < (isBossBattle ? 0.8 : 0.65) ? 'grab' : 'sweep'];
+      } else if (isBossBattle) {
+        // Boss Sukuna relentless 4-hit combos!
+        const bossCombos = [
+          ['sp_punch', 'punch', 'kick', 'sp_kick'],
+          ['punch', 'punch', 'kick', 'kick'],
+          ['sweep', 'sp_kick'],
+          ['grab']
+        ];
+        aiActionQueue = [...bossCombos[Math.floor(Math.random() * bossCombos.length)]];
       } else {
         const combos = [
           ['punch', 'punch', 'punch'],
@@ -3159,7 +3388,7 @@ function updateHumanProRobot(w, groundY) {
     }
   }
 
-  const walkSpeed = 1.75 + aiLevel * 0.25;
+  const walkSpeed = isBossBattle ? 2.8 : (1.75 + aiLevel * 0.25);
   if (aiMode === 'walk_in' && dist > 90) {
     x2 = Math.max(x1 + 65, x2 - walkSpeed);
     if (!state2) state2 = 'walk';
@@ -3171,7 +3400,6 @@ function updateHumanProRobot(w, groundY) {
   }
 }
 
-// Handles Player 2 Attacks (either from Online Friend Guest or from Robot AI)
 function executePlayer2Action(type, p2JoyX, p2JoyY) {
   const canvas = document.getElementById('game-canvas');
   const groundY = canvas.height - 56;
@@ -3206,12 +3434,12 @@ function executePlayer2Action(type, p2JoyX, p2JoyY) {
       actualMove = 'sweep';
     }
   } else if (type === 'sp_punch' || type === 'sp_kick') {
-    x2 = Math.max(x1 + 65, x2 - 24);
+    x2 = Math.max(x1 + 65, x2 - 28);
   }
 
   state2 = actualMove;
   state2Start = Date.now();
-  const dur = (actualMove === 'sp_punch' || actualMove === 'sp_kick' || actualMove === 'sweep') ? 270 : 210;
+  const dur = (actualMove === 'sp_punch' || actualMove === 'sp_kick' || actualMove === 'sweep') ? 260 : 200;
   setTimeout(() => { if (!activeSuper && !activeGrab) { state2 = ''; state2Start = 0; } }, dur);
 
   trails.push({ x: x2 - 28, y: groundY - (actualMove === 'sweep' ? 16 : 62), dir: -1, color: FIGHTERS[p2Idx].aura, life: 12 });
@@ -3231,7 +3459,7 @@ function executePlayer2Action(type, p2JoyX, p2JoyY) {
     p2LastAtkTime = now;
 
     const seqStr = p2Seq.join(',');
-    const isFinisher = (seqStr === 'punch,punch,punch' || seqStr === 'punch,punch,kick' || seqStr === 'punch,kick,kick' || seqStr === 'kick,kick');
+    const isFinisher = (seqStr === 'punch,punch,punch' || seqStr === 'punch,punch,kick' || seqStr === 'punch,kick,kick' || seqStr === 'kick,kick' || seqStr === 'sp_punch,punch,kick,sp_kick');
     if (isFinisher) p2Seq = [];
 
     if (actualMove === 'sweep') {
@@ -3244,8 +3472,9 @@ function executePlayer2Action(type, p2JoyX, p2JoyY) {
       knockdown1 = 36;
       vy1 = -6.5;
       vx1 = -5.5;
-      hp1 = Math.max(0, hp1 - 6);
-      if (!superUsed2) shakti2 = Math.min(100, shakti2 + 8);
+      const swDmg = isBossBattle ? 8 : 6;
+      hp1 = Math.max(0, hp1 - swDmg);
+      if (!superUsed2) shakti2 = Math.min(100, shakti2 + 10);
       shakeFrames = 7;
       spawnSparks(x1, groundY - 25, FIGHTERS[p2Idx].aura);
       showTopMessage(FIGHTERS[p2Idx].name, 'Low Sweep!', 1600, '#54a0ff');
@@ -3262,8 +3491,8 @@ function executePlayer2Action(type, p2JoyX, p2JoyY) {
     playClip(hitAudio, isFinisher ? 'heavy' : 'hit');
     let baseDmg = actualMove === 'sp_kick' ? 6 : actualMove === 'sp_punch' ? 5 : actualMove === 'kick' ? 4 : 3;
     if (isFinisher) baseDmg += 3;
-    const mult = isOnlineFriend ? 1.0 : (0.75 + aiLevel * 0.15);
-    const finalDmg = Math.max(2, Math.round(baseDmg * mult * (fullForm2 ? 1.2 : 1)));
+    const mult = isOnlineFriend ? 1.0 : (isBossBattle ? 1.45 : (0.75 + aiLevel * 0.15));
+    const finalDmg = Math.max(2, Math.round(baseDmg * mult * (fullForm2 ? 1.15 : 1)));
 
     hp1 = Math.max(0, hp1 - finalDmg);
     stun1 = 11;
@@ -3271,10 +3500,10 @@ function executePlayer2Action(type, p2JoyX, p2JoyY) {
       knockdown1 = 34;
       vy1 = -7.5;
       vx1 = -7.5;
-      if (isFinisher) showTopMessage(FIGHTERS[p2Idx].name + ' COMBO', FIGHTERS[p2Idx].taunts[Math.floor(Math.random() * 3)], 1700, '#54a0ff');
+      if (isFinisher) showTopMessage(isBossBattle ? 'BOSS SUKUNA COMBO!' : FIGHTERS[p2Idx].name + ' COMBO', FIGHTERS[p2Idx].taunts[Math.floor(Math.random() * 3)], 1700, '#ff3f34');
     }
-    if (!superUsed1) shakti1 = Math.min(100, shakti1 + 4);
-    if (!superUsed2) shakti2 = Math.min(100, shakti2 + (isFinisher ? 12 : 8));
+    if (!superUsed1) shakti1 = Math.min(100, shakti1 + 5);
+    if (!superUsed2) shakti2 = Math.min(100, shakti2 + (isBossBattle ? 12 : 9));
     shakeFrames = isFinisher ? 8 : 4;
     spawnSparks(x1, groundY - 56, FIGHTERS[p2Idx].aura);
     addPopup(x1, groundY - 102, '-' + finalDmg, '#ff4757');
@@ -3356,7 +3585,6 @@ function gameLoop() {
   const groundY = h - 56;
   tick++;
 
-  // Host runs physics & AI; Guest renders synced state from Host
   if (!isOnlineFriend || isHost) {
     if (!activeGrab && !activeSuper) {
       x1 = Math.max(45, Math.min(w - 50, x1 + vx1));
@@ -3548,7 +3776,6 @@ function doAction(type) {
   initAudio();
   if (!roundActive || activeSuper || activeGrab || actionCooldown) return;
 
-  // If Guest in Online Friend 1v1, send action packet to Host!
   if (isOnlineFriend && !isHost) {
     actionCooldown = true;
     setTimeout(() => { actionCooldown = false; }, 165);
@@ -3616,7 +3843,8 @@ function doAction(type) {
       knockdown2 = 36;
       vy2 = -6.5;
       vx2 = 5.5;
-      hp2 = Math.max(0, hp2 - 6);
+      const swDmg = isBossBattle ? 4 : 6;
+      hp2 = Math.max(0, hp2 - swDmg);
       if (!superUsed1) shakti1 = Math.min(100, shakti1 + 8);
       shakeFrames = 7;
       spawnSparks(x2, groundY - 25, FIGHTERS[p1Idx].aura);
@@ -3670,11 +3898,13 @@ function doAction(type) {
       vx2 = 7.5;
     }
 
-    const dmg = fullForm1 ? Math.round(baseDmg * 1.25) : baseDmg;
-    hp2 = Math.max(0, hp2 - dmg);
-    stun2 = 11;
+    // Boss Sukuna has King of Curses Cursed Armor (takes 25% reduced normal damage)
+    let dmg = fullForm1 ? Math.round(baseDmg * 1.25) : baseDmg;
+    if (isBossBattle) dmg = Math.max(2, Math.round(dmg * 0.75));
 
-    // Charges at ~8% per hit so player reaches 100% once per round (Round 1 + Round 2 = 2x in match!)
+    hp2 = Math.max(0, hp2 - dmg);
+    stun2 = isBossBattle ? 8 : 11;
+
     if (!superUsed1) {
       const prevShakti = shakti1;
       shakti1 = Math.min(100, shakti1 + (comboName ? 12 : 8));
@@ -3682,7 +3912,7 @@ function doAction(type) {
         showTopMessage('SHAKTI 100% READY!', 'Tap SUPER (1x this round)!', 2200, '#2ecc71');
       }
     }
-    if (!superUsed2) shakti2 = Math.min(100, shakti2 + 4);
+    if (!superUsed2) shakti2 = Math.min(100, shakti2 + 5);
 
     shakeFrames = comboName ? 8 : 4;
     spawnSparks(x2, groundY - 56, FIGHTERS[p1Idx].aura);
@@ -3692,8 +3922,8 @@ function doAction(type) {
 }
 
 function updateHUD() {
-  document.getElementById('hp-1').style.width = hp1 + '%';
-  document.getElementById('hp-2').style.width = hp2 + '%';
+  document.getElementById('hp-1').style.width = Math.max(0, Math.min(100, (hp1 / maxHp1) * 100)) + '%';
+  document.getElementById('hp-2').style.width = Math.max(0, Math.min(100, (hp2 / maxHp2) * 100)) + '%';
   document.getElementById('shakti-1').style.width = (superUsed1 ? 0 : shakti1) + '%';
   document.getElementById('shakti-2').style.width = (superUsed2 ? 0 : shakti2) + '%';
   document.getElementById('shakti-lbl-1').innerText = superUsed1 ? 'USED (R' + currentRound + ')' : (shakti1 >= 100 ? 'SHAKTI READY!' : 'SHAKTI ' + shakti1 + '%');
@@ -3728,7 +3958,7 @@ function onRoundEnd(playerWonRound) {
   else p2Wins++;
   updateRoundDots();
 
-  const winnerName = playerWonRound ? FIGHTERS[p1Idx].name : FIGHTERS[p2Idx].name;
+  const winnerName = playerWonRound ? FIGHTERS[p1Idx].name : (isBossBattle ? 'SUKUNA [BOSS]' : FIGHTERS[p2Idx].name);
 
   playClip(NARRATOR_CLIPS.gk, 'heavy');
 
