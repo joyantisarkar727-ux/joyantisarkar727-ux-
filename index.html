@@ -1319,7 +1319,7 @@ let superSafetyTimeout = null;
 let cameraZoom = 1.0, cameraFocusX = 0, cameraFocusY = 0;
 
 let slashes = [], particles = [], debris = [], shockwaves = [], trails = [], popups = [], ghosts = [];
-let hitStopFrames = 0, screenFlashAlpha = 0, screenFlashColor = '#ffffff';
+let hitStopFrames = 0, screenFlashAlpha = 0, screenFlashColor = '#ffffff', lastFrameTime = 0;
 let prevY1 = 0, prevY2 = 0, climaxAnnounced = false;
 let timerInterval = null, animFrame = null;
 let isRunning = false, roundActive = false, actionCooldown = false, shakeFrames = 0;
@@ -1988,8 +1988,6 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   // =======================================================================
   if (awakened) {
     ctx.save();
-    ctx.shadowBlur = 38;
-    ctx.shadowColor = f.aura;
 
     // Multi-layered inner + outer energy aura
     const auraGrad = ctx.createRadialGradient(0, hipY - 26, 6, 0, hipY - 26, 86);
@@ -2021,12 +2019,12 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
       const ox = Math.cos(t * 0.15) * 42;
       const oy = Math.sin(t * 0.15) * 18;
       // Lapse Blue
-      ctx.shadowColor = '#00f2fe'; ctx.fillStyle = '#00f2fe';
+      ctx.fillStyle = 'rgba(0, 242, 254, 0.32)'; ctx.beginPath(); ctx.arc(ox, hipY - 36 + oy, 13, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#00f2fe';
       ctx.beginPath(); ctx.arc(ox, hipY - 36 + oy, 7.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(ox, hipY - 36 + oy, 3, 0, Math.PI * 2); ctx.fill();
       // Reversal Red
-      ctx.shadowColor = '#ff3f34'; ctx.fillStyle = '#ff3f34';
+      ctx.fillStyle = 'rgba(255, 63, 52, 0.32)'; ctx.beginPath(); ctx.arc(-ox, hipY - 36 - oy, 13, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ff3f34';
       ctx.beginPath(); ctx.arc(-ox, hipY - 36 - oy, 7.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(-ox, hipY - 36 - oy, 3, 0, Math.PI * 2); ctx.fill();
@@ -2350,11 +2348,10 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(2.5, -13.5, 8.5, 4.8);
       ctx.fillStyle = '#00f2fe';
-      ctx.shadowBlur = 16; ctx.shadowColor = '#00f2fe';
+      ctx.fillStyle = 'rgba(0, 242, 254, 0.45)'; ctx.fillRect(3.5, -15, 8.5, 7.5); ctx.fillStyle = '#00f2fe';
       ctx.fillRect(5.5, -13.5, 4.8, 4.8);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(7, -12.5, 2, 2);
-      ctx.shadowBlur = 0;
     }
   } else if (f.id === 'sukuna') {
     ctx.fillStyle = '#ffffff';
@@ -2367,9 +2364,7 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     if (isFull || showBossAura) {
       // Second pair of glowing crimson eyes on cheeks!
       ctx.fillStyle = '#ff3f34';
-      ctx.shadowBlur = 8; ctx.shadowColor = '#ff3f34';
       ctx.fillRect(5, -8.5, 4.8, 2.8);
-      ctx.shadowBlur = 0;
     }
   } else if (f.id === 'tanjiro') {
     ctx.fillStyle = '#ffffff';
@@ -2477,7 +2472,7 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
   // Naruto Full Form: Spinning Mini Rasengan Sphere in Palm!
   if (f.id === 'naruto' && isFull && state !== 'punch' && state !== 'sp_punch') {
     ctx.save();
-    ctx.shadowBlur = 14; ctx.shadowColor = '#00f2fe';
+    ctx.fillStyle = 'rgba(0, 242, 254, 0.3)'; ctx.beginPath(); ctx.arc(fHandX + 5, fHandY - 4, 12, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(0, 242, 254, 0.75)';
     ctx.beginPath(); ctx.arc(fHandX + 5, fHandY - 4, 7.5 + Math.sin(t * 0.4) * 1.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffffff';
@@ -2507,9 +2502,6 @@ function drawAnimeCharacter(ctx, f, x, y, dir, state, t, isFull, isCrouch, isDow
     const swordAng = (state === 'punch' || state === 'sp_punch' || state === 'super') ? -0.35 : -1.05;
     ctx.rotate(swordAng);
     ctx.strokeStyle = (isFull || state === 'super') ? '#ff3f34' : '#2d3436';
-    if (isFull) {
-      ctx.shadowBlur = 14; ctx.shadowColor = '#ff4757';
-    }
     ctx.lineWidth = isFull ? 4.2 : 3.6;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(46, 0); ctx.stroke();
     if (isFull) {
@@ -2624,11 +2616,15 @@ if (document.readyState === 'loading') {
 
 let lobbyTick = 0;
 function lobbyPreviewLoop() {
+  const lobbyEl = document.getElementById('lobby');
+  if (!lobbyEl || !lobbyEl.classList.contains('active')) {
+    lobbyAnimFrame = null;
+    return;
+  }
   lobbyTick++;
   const c1 = document.getElementById('prev-p1');
   const c2 = document.getElementById('prev-p2');
-  const lobbyEl = document.getElementById('lobby');
-  if (c1 && c2 && lobbyEl && lobbyEl.classList.contains('active')) {
+  if (c1 && c2) {
     const ctx1 = c1.getContext('2d');
     ctx1.clearRect(0, 0, c1.width, c1.height);
     ctx1.save();
@@ -2710,6 +2706,9 @@ window.addEventListener('orientationchange', () => {
 function switchScreen(name) {
   document.getElementById('lobby').className = name === 'lobby' ? 'screen active' : 'screen';
   document.getElementById('arena').className = name === 'arena' ? 'screen active' : 'screen';
+  if (name === 'lobby' && !lobbyAnimFrame) {
+    lobbyPreviewLoop();
+  }
 }
 
 function startSoloSeries() {
@@ -2798,6 +2797,7 @@ function setupRound() {
   ghosts = [];
   hitStopFrames = 0;
   screenFlashAlpha = 0;
+  lastFrameTime = performance.now();
   prevY1 = 0;
   prevY2 = 0;
   climaxAnnounced = false;
@@ -3631,7 +3631,7 @@ function applySuperImpact(s) {
 // =========================================================================
 // 6. HUMAN-LIKE PRO ROBOT AI & RUTHLESS KING OF CURSES BOSS SUKUNA AI
 // =========================================================================
-function updateHumanProRobot(w, groundY) {
+function updateHumanProRobot(w, groundY, dt) {
   if (!roundActive || activeSuper || activeGrab) return;
 
   if (isOnlineFriend) {
@@ -3640,7 +3640,7 @@ function updateHumanProRobot(w, groundY) {
     isCrouching2 = remoteJoyY > 0.52 && y2 === 0;
     isBlocking2 = remoteJoyX > 0.38 && y2 === 0 && !state2;
     if (!isCrouching2 && Math.abs(remoteJoyX) > 0.22) {
-      x2 = Math.max(x1 + 65, Math.min(w - 45, x2 + remoteJoyX * 2.5));
+      x2 = Math.max(x1 + 65, Math.min(w - 45, x2 + remoteJoyX * 2.7 * dt));
       if (!state2 && !isBlocking2) state2 = 'walk';
     } else if (state2 === 'walk') {
       state2 = '';
@@ -3736,10 +3736,10 @@ function updateHumanProRobot(w, groundY) {
 
   const walkSpeed = isBossBattle ? 2.8 : (1.75 + aiLevel * 0.25);
   if (aiMode === 'walk_in' && dist > 90) {
-    x2 = Math.max(x1 + 65, x2 - walkSpeed);
+    x2 = Math.max(x1 + 65, x2 - walkSpeed * dt);
     if (!state2) state2 = 'walk';
   } else if (aiMode === 'walk_back' && x2 < w - 55) {
-    x2 = Math.min(w - 50, x2 + walkSpeed * 0.85);
+    x2 = Math.min(w - 50, x2 + walkSpeed * 0.85 * dt);
     if (!state2) state2 = 'walk';
   } else if (state2 === 'walk') {
     state2 = '';
@@ -3927,8 +3927,13 @@ function drawStage(ctx, w, h, groundY) {
   });
 }
 
-function gameLoop() {
+function gameLoop(nowTs) {
   if (!isRunning) return;
+  const ts = nowTs || performance.now();
+  if (!lastFrameTime) lastFrameTime = ts;
+  const dt = Math.min(2.2, Math.max(0.6, (ts - lastFrameTime) / 16.667));
+  lastFrameTime = ts;
+
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
@@ -3940,22 +3945,23 @@ function gameLoop() {
     hitStopFrames--;
   } else if (!isOnlineFriend || isHost) {
     if (!activeGrab && !activeSuper) {
-      x1 = Math.max(45, Math.min(w - 50, x1 + vx1));
-      x2 = Math.max(50, Math.min(w - 45, x2 + vx2));
-      vx1 *= 0.84;
-      vx2 *= 0.84;
+      x1 = Math.max(45, Math.min(w - 50, x1 + vx1 * dt));
+      x2 = Math.max(50, Math.min(w - 45, x2 + vx2 * dt));
+      const damp = Math.pow(0.84, dt);
+      vx1 *= damp;
+      vx2 *= damp;
       if (Math.abs(vx1) < 0.2) vx1 = 0;
       if (Math.abs(vx2) < 0.2) vx2 = 0;
 
-      y1 += vy1;
-      if (y1 < 0) vy1 += 0.85;
+      y1 += vy1 * dt;
+      if (y1 < 0) vy1 += 0.85 * dt;
       else {
         if (prevY1 < -8) spawnLandingDust(x1, groundY);
         y1 = 0; vy1 = 0;
       }
 
-      y2 += vy2;
-      if (y2 < 0) vy2 += 0.85;
+      y2 += vy2 * dt;
+      if (y2 < 0) vy2 += 0.85 * dt;
       else {
         if (prevY2 < -8) spawnLandingDust(x2, groundY);
         y2 = 0; vy2 = 0;
@@ -3973,7 +3979,7 @@ function gameLoop() {
         isBlocking1 = joyX < -0.38 && y1 === 0 && !state1;
 
         if (!isCrouching1 && Math.abs(joyX) > 0.22) {
-          x1 = Math.max(45, Math.min(x2 - 65, x1 + joyX * 2.5));
+          x1 = Math.max(45, Math.min(x2 - 65, x1 + joyX * 2.7 * dt));
           if (!state1 && !isBlocking1) state1 = 'walk';
         } else if (state1 === 'walk') {
           state1 = '';
@@ -3987,22 +3993,20 @@ function gameLoop() {
         isCrouching1 = false;
       }
 
-      updateHumanProRobot(w, groundY);
+      updateHumanProRobot(w, groundY, dt);
     }
   } else {
     // GUEST 60FPS SMOOTH CLIENT-SIDE PREDICTION + DEAD-RECKONING INTERPOLATION (ZERO LAG!)
     if (!activeGrab && !activeSuper) {
-      // Smoothly interpolate Host (P1) using velocity prediction + lerp
-      netTargetX1 = Math.max(45, Math.min(w - 50, netTargetX1 + netVx1 * 0.5));
+      netTargetX1 = Math.max(45, Math.min(w - 50, netTargetX1 + netVx1 * 0.5 * dt));
       x1 += (netTargetX1 - x1) * 0.34;
       y1 += (netTargetY1 - y1) * 0.38;
 
-      // Local immediate 60FPS control for Guest (P2)
       if (knockdown2 === 0 && stun2 === 0 && roundActive) {
         isCrouching2 = joyY > 0.52 && y2 === 0;
         isBlocking2 = joyX > 0.38 && y2 === 0 && !state2;
         if (!isCrouching2 && Math.abs(joyX) > 0.22) {
-          x2 = Math.max(x1 + 65, Math.min(w - 45, x2 + joyX * 2.5));
+          x2 = Math.max(x1 + 65, Math.min(w - 45, x2 + joyX * 2.7 * dt));
           if (!state2 && !isBlocking2) state2 = 'walk';
         } else if (state2 === 'walk') {
           state2 = '';
@@ -4015,16 +4019,14 @@ function gameLoop() {
         isCrouching2 = false;
       }
 
-      // Local gravity for Guest jump
       if (y2 < 0 || vy2 < 0) {
-        y2 += vy2;
-        if (y2 < 0) vy2 += 0.85;
+        y2 += vy2 * dt;
+        if (y2 < 0) vy2 += 0.85 * dt;
         else { y2 = 0; vy2 = 0; }
       } else {
         y2 += (netTargetY2 - y2) * 0.35;
       }
 
-      // Gentle authoritative reconciliation for P2 horizontal position
       x2 += (netTargetX2 - x2) * 0.22;
     }
   }
@@ -4065,20 +4067,19 @@ function gameLoop() {
       life: 24
     });
   }
-  if ((state1 === 'sp_punch' || state1 === 'sp_kick' || (fullForm1 && state1 === 'walk')) && tick % 2 === 0) {
-    ghosts.push({ f: FIGHTERS[p1Idx], x: x1, y: groundY + y1, dir: 1, state: state1, t: tick, isFull: fullForm1, life: 8 });
+  if ((state1 === 'sp_punch' || state1 === 'sp_kick') && tick % 3 === 0 && ghosts.length < 2) {
+    ghosts.push({ f: FIGHTERS[p1Idx], x: x1, y: groundY + y1, dir: 1, state: state1, t: tick, life: 4 });
   }
-  if ((state2 === 'sp_punch' || state2 === 'sp_kick' || (fullForm2 && state2 === 'walk')) && tick % 2 === 0) {
-    ghosts.push({ f: FIGHTERS[p2Idx], x: x2, y: groundY + y2, dir: -1, state: state2, t: tick, isFull: fullForm2, life: 8 });
+  if ((state2 === 'sp_punch' || state2 === 'sp_kick') && tick % 3 === 0 && ghosts.length < 2) {
+    ghosts.push({ f: FIGHTERS[p2Idx], x: x2, y: groundY + y2, dir: -1, state: state2, t: tick, life: 4 });
   }
 
-  // Render translucent Afterimage Ghosts
   for (let gh = ghosts.length - 1; gh >= 0; gh--) {
     const gObj = ghosts[gh];
     gObj.life--;
     ctx.save();
-    ctx.globalAlpha = (gObj.life / 8) * 0.34;
-    drawAnimeCharacter(ctx, gObj.f, gObj.x, gObj.y, gObj.dir, gObj.state, gObj.t, gObj.isFull, false, false, false, 0);
+    ctx.globalAlpha = (gObj.life / 4) * 0.28;
+    drawAnimeCharacter(ctx, gObj.f, gObj.x, gObj.y, gObj.dir, gObj.state, gObj.t, false, false, false, false, 0);
     ctx.restore();
     if (gObj.life <= 0) ghosts.splice(gh, 1);
   }
@@ -4135,8 +4136,6 @@ function gameLoop() {
     ctx.translate(sl.x, sl.y);
     ctx.rotate(sl.ang);
     ctx.strokeStyle = '#ff3f34';
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = '#ff3f34';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(-45, 0);
@@ -4223,13 +4222,14 @@ function spawnLandingDust(x, groundY) {
 }
 
 function spawnSparks(x, y, color) {
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 16; i++) {
+    if (particles.length > 48) particles.shift();
     particles.push({
       x, y,
       vx: (Math.random() - 0.5) * 16,
       vy: (Math.random() - 0.5) * 16,
       color,
-      life: 22
+      life: 20
     });
   }
 }
